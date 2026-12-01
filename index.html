@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnLoop — Adaptive AI Tutor MVP (C3)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              200: '#C7D2FE',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+            },
+            skyAccent: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+            },
+            emeraldOk: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            },
+            amberHint: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            },
+            roseTrap: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              200: '#FECDD3',
+              500: '#F43F5E',
+              600: '#E11D48',
+              700: '#BE123C',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            mvpCard: '0 10px 30px -10px rgba(79, 70, 229, 0.12), 0 2px 10px -2px rgba(99, 102, 241, 0.06)',
+            violetGlow: '0 10px 24px -6px rgba(79, 70, 229, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --base-font-size: 16px;
+    }
+    html {
+      font-size: var(--base-font-size);
+    }
+    body {
+      background: linear-gradient(155deg, #F5F3FF 0%, #EEF2FF 52%, #EFF6FF 100%);
+      color: #1E1B4B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* Glassmorphism card utility */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Subtle violet scrollbars */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #C7D2FE; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #818CF8; }
+
+    /* Rich Color-Coded Markdown & Highlighted Keywords */
+    .md-content p { margin-bottom: 0.65rem; line-height: 1.68; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content ul, .md-content ol { margin: 0.45rem 0 0.75rem 1.25rem; }
+    .md-content ul { list-style-type: disc; }
+    .md-content ol { list-style-type: decimal; }
+    .md-content li { margin-bottom: 0.32rem; line-height: 1.58; }
+    .md-content strong { font-weight: 700; color: #312E81; }
+    .md-content code {
+      background-color: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      color: #4338CA;
+      padding: 0.1rem 0.38rem;
+      border-radius: 0.4rem;
+      font-size: 0.875em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .md-content pre {
+      background-color: #1E1B4B;
+      color: #EEF2FF;
+      padding: 0.9rem 1rem;
+      border-radius: 0.85rem;
+      overflow-x: auto;
+      margin: 0.65rem 0;
+      font-size: 0.85rem;
+    }
+    .md-content pre code { background: transparent; border: none; color: inherit; padding: 0; }
+
+    /* Semantic Colored Inline Badges */
+    .kw-violet {
+      background: #EEF2FF;
+      color: #4338CA;
+      border: 1px solid #C7D2FE;
+      padding: 0.06rem 0.38rem;
+      border-radius: 0.4rem;
+      font-weight: 700;
+    }
+    .kw-sky {
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      padding: 0.06rem 0.38rem;
+      border-radius: 0.4rem;
+      font-weight: 700;
+    }
+    .kw-emerald {
+      background: #D1FAE5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+      padding: 0.06rem 0.38rem;
+      border-radius: 0.4rem;
+      font-weight: 700;
+    }
+
+    /* Smooth shimmer skeleton */
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+    .skeleton-line {
+      background: linear-gradient(90deg, #EEF2FF 25%, #E0E7FF 50%, #EEF2FF 75%);
+      background-size: 800px 100%;
+      animation: shimmer 1.5s infinite linear;
+    }
+
+    /* Slide-out drawer animation */
+    .drawer-closed { transform: translateX(100%); }
+    .drawer-open { transform: translateX(0); }
+
+    /* Print styling for Proof Certificate */
+    @media print {
+      body * { visibility: hidden; }
+      #proof-certificate-printable, #proof-certificate-printable * { visibility: visible; }
+      #proof-certificate-printable {
+        position: absolute; left: 0; top: 0; width: 100%;
+        box-shadow: none !important; border: 1px solid #C7D2FE !important;
+        margin: 0 !important; padding: 20px !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700 overflow-x-hidden">
+
+  <!-- Confetti Canvas (Lightweight Celebration) -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+  <!-- ==================== PROFESSIONAL MVP TOP BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-indigo-100">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand + MVP Demo Pill -->
+      <button onclick="APP_CONTROLLER.confirmReset()" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-brand-600 to-skyAccent-500 text-white shadow-violetGlow flex items-center justify-center font-display font-bold text-sm group-hover:scale-105 transition-transform">
+          LL
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight text-indigo-950">LearnLoop</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-200">MVP Demo</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden md:block leading-tight">C3 · Adaptive Personal AI Tutor</p>
+        </div>
+      </button>
+
+      <!-- Desktop 4-Stage Stepper -->
+      <nav id="header-stepper" class="hidden xl:flex items-center gap-1 bg-indigo-50/70 px-2 py-1.5 rounded-2xl border border-indigo-100">
+        <button id="step-btn-1" onclick="APP_CONTROLLER.navigateToStage(1)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px]">1</span>
+          <span>Diagnose</span>
+        </button>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-indigo-300"></i>
+        <button id="step-btn-2" onclick="APP_CONTROLLER.navigateToStage(2)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px]">2</span>
+          <span>Visual Lesson</span>
+        </button>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-indigo-300"></i>
+        <button id="step-btn-3" onclick="APP_CONTROLLER.navigateToStage(3)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px]">3</span>
+          <span>Adaptive Check</span>
+        </button>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-indigo-300"></i>
+        <button id="step-btn-4" onclick="APP_CONTROLLER.navigateToStage(4)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px]">4</span>
+          <span>Teach Back</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Live XP & Streak Pill -->
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amberHint-50 border border-amberHint-200 text-xs font-bold text-amberHint-700" title="Earn XP and streaks as you learn!">
+          <span class="flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5 text-amberHint-600"></i><span id="xp-display">0</span> XP</span>
+          <span class="text-amberHint-300">|</span>
+          <span class="flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-roseTrap-500"></i><span id="streak-display">0</span></span>
+        </div>
+
+        <!-- Font Size Toggle (A- / A+) -->
+        <div class="hidden md:flex items-center rounded-xl border border-indigo-200 bg-white overflow-hidden">
+          <button onclick="APP_CONTROLLER.adjustFontSize(-1)" class="px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-brand-700 transition-colors" title="Decrease text size">A-</button>
+          <span class="w-px h-4 bg-indigo-100"></span>
+          <button onclick="APP_CONTROLLER.adjustFontSize(1)" class="px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-indigo-50 hover:text-brand-700 transition-colors" title="Increase text size">A+</button>
+        </div>
+
+        <!-- Study Notes Drawer Button -->
+        <button onclick="APP_CONTROLLER.toggleNotesDrawer(true)" class="relative flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition-colors" title="Open My Study Notes">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Notes</span>
+          <span id="notes-count-badge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Vercel Deploy Guide Button -->
+        <button onclick="APP_CONTROLLER.openVercelModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-skyAccent-50 text-skyAccent-700 border border-skyAccent-200 hover:bg-skyAccent-100 transition-colors" title="Vercel Deployment Guide">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">Vercel Guide</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Stepper -->
+    <div id="mobile-stepper" class="hidden xl:hidden border-t border-indigo-100 bg-white/95 px-3 py-2">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button id="m-step-btn-1" onclick="APP_CONTROLLER.navigateToStage(1)" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center transition-all">1. Diagnose</button>
+        <button id="m-step-btn-2" onclick="APP_CONTROLLER.navigateToStage(2)" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center transition-all">2. Explain</button>
+        <button id="m-step-btn-3" onclick="APP_CONTROLLER.navigateToStage(3)" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center transition-all">3. Check</button>
+        <button id="m-step-btn-4" onclick="APP_CONTROLLER.navigateToStage(4)" class="px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center transition-all">4. Prove</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== STAGE 0: ONBOARDING / SETUP ==================== -->
+    <section id="view-setup" class="max-w-3xl mx-auto">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-indigo-200 shadow-sm mb-4">
+          <span class="w-2 h-2 rounded-full bg-emeraldOk-500 animate-pulse"></span>
+          <span class="text-xs font-bold text-brand-700">C3: A Tutor for Every Learner · Live Interactive MVP</span>
+        </div>
+        <h1 class="font-display font-bold text-3xl sm:text-5xl text-indigo-950 tracking-tight leading-[1.1] mb-3.5">
+          Adaptive AI tutoring that<br/>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-brand-500 to-skyAccent-500">visualizes &amp; proves</span> mastery.
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed">
+          Questions dynamically adjust toughness after every answer, concepts come alive with color-coded diagrams in your language &amp; interest, and teach-backs prove you truly learned.
+        </p>
+      </div>
+
+      <!-- Setup Card -->
+      <div class="glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-6 sm:p-8 space-y-6">
+        <!-- 1. Topic -->
+        <div>
+          <label for="topic-input" class="block text-sm font-bold text-indigo-950 mb-2">
+            1. What concept do you want to master?
+          </label>
+          <input
+            id="topic-input"
+            type="text"
+            placeholder="e.g., Recursion in Programming, Photosynthesis, Ohm's Law..."
+            class="w-full px-4 py-3.5 rounded-2xl border border-indigo-200 bg-white text-indigo-950 placeholder:text-slate-400 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+            onkeydown="if(event.key==='Enter') APP_CONTROLLER.startDiagnostic()"
+          />
+          <div class="mt-3">
+            <span class="text-xs font-semibold text-slate-500 block mb-2">Quick-demo topics for judges:</span>
+            <div id="quick-topics-container" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 2. Language -->
+        <div>
+          <label for="language-select" class="block text-sm font-bold text-indigo-950 mb-2">
+            2. Choose your learning language
+          </label>
+          <select id="language-select" class="w-full px-4 py-3 rounded-2xl border border-indigo-200 bg-white text-sm font-semibold text-indigo-950 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 cursor-pointer"></select>
+        </div>
+
+        <!-- 3. Student Interest -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label class="block text-sm font-bold text-indigo-950">
+              3. Pick your interest for custom analogies &amp; diagrams
+            </label>
+            <span class="text-[11px] font-bold text-skyAccent-700 bg-skyAccent-50 border border-skyAccent-200 px-2.5 py-0.5 rounded-full">
+              Personalized to you
+            </span>
+          </div>
+          <div id="interest-chips-container" class="flex flex-wrap gap-2 mb-3"></div>
+          <input
+            id="custom-interest-input"
+            type="text"
+            placeholder="Or type any custom interest (e.g., Chess, K-Pop, F1 Racing, Robotics)..."
+            oninput="APP_CONTROLLER.handleCustomInterestInput(this.value)"
+            class="w-full px-4 py-2.5 rounded-2xl border border-indigo-200 bg-indigo-50/30 text-xs sm:text-sm text-indigo-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-skyAccent-500/30 focus:border-skyAccent-500 transition-all"
+          />
+        </div>
+
+        <div id="setup-error" class="hidden p-3.5 rounded-2xl bg-roseTrap-50 border border-roseTrap-200 text-roseTrap-700 text-xs font-bold"></div>
+
+        <!-- CTA -->
+        <button
+          onclick="APP_CONTROLLER.startDiagnostic()"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-600 to-skyAccent-500 hover:from-brand-700 hover:to-skyAccent-600 active:scale-[0.99] text-white font-display font-bold text-base shadow-violetGlow flex items-center justify-center gap-2 transition-all"
+        >
+          <span>Start Adaptive Diagnosis</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+
+        <!-- 4-Pillar Feature Preview -->
+        <div class="pt-5 border-t border-indigo-100 grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
+          <div class="p-3 rounded-2xl bg-brand-50/70 border border-brand-100">
+            <span class="text-[11px] font-extrabold text-brand-700 block">1. ADAPTIVE Q'S</span>
+            <p class="text-[11px] text-slate-600 mt-0.5">Toughness shifts live after every single answer.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-skyAccent-50/70 border border-skyAccent-100">
+            <span class="text-[11px] font-extrabold text-skyAccent-700 block">2. VISUAL SVG</span>
+            <p class="text-[11px] text-slate-600 mt-0.5">Color-coded blocks + custom concept diagrams.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amberHint-50/70 border border-amberHint-200">
+            <span class="text-[11px] font-extrabold text-amberHint-700 block">3. AUTO BASE-BUILD</span>
+            <p class="text-[11px] text-slate-600 mt-0.5">Steps down if you miss, locks in your foundation.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-emeraldOk-50/70 border border-emeraldOk-200">
+            <span class="text-[11px] font-extrabold text-emeraldOk-700 block">4. PROOF CARD</span>
+            <p class="text-[11px] text-slate-600 mt-0.5">Teach-back verification + difficulty curve.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE LEARNING WORKSPACE ==================== -->
+    <section id="view-workspace" class="hidden grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Mobile Collapsible Summary Toggle -->
+      <div class="lg:hidden col-span-1">
+        <button onclick="APP_CONTROLLER.toggleMobileSidebar()" class="w-full px-4 py-3 rounded-2xl glass-card border border-indigo-200 shadow-sm flex items-center justify-between text-xs font-bold text-indigo-950">
+          <span class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+            <span>Live Mastery Panel</span>
+            <span id="mobile-summary-pill" class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">Lvl 2 · Core</span>
+          </span>
+          <i id="mobile-sidebar-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- LEFT COLUMN: MAIN STAGE (8 cols) -->
+      <div class="lg:col-span-8 flex flex-col gap-5 min-w-0 order-2 lg:order-1">
+
+        <!-- ==================== STAGE 1: REAL-TIME ADAPTIVE DIAGNOSIS ==================== -->
+        <div id="stage-1-panel" class="hidden glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-5 sm:p-7 space-y-5">
+          <!-- Stage 1 Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-indigo-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Stage 1 · Real-Time Adaptive Diagnosis</span>
+              <h2 id="diag-topic-heading" class="font-display font-bold text-2xl sm:text-3xl text-indigo-950 mt-0.5">Topic</h2>
+            </div>
+            <div id="diag-live-level-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
+              <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+              <span>Level 2 · Core</span>
+            </div>
+          </div>
+
+          <!-- Adaptive Difficulty Ladder / Trajectory Bar -->
+          <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-2">
+              <span>ADAPTIVE DIFFICULTY TRAJECTORY (Q1–Q4)</span>
+              <span id="diag-shift-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+            </div>
+            <div id="diag-trajectory-bar" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Smooth Loading Skeleton -->
+          <div id="diag-loading" class="py-6 space-y-4">
+            <div class="flex items-center gap-2.5 text-xs font-bold text-brand-700">
+              <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+              <span id="diag-loading-text">Calibrating Question 1 at Level 2 (Core)...</span>
+            </div>
+            <div class="h-5 w-3/4 rounded-lg skeleton-line"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div class="h-14 rounded-2xl skeleton-line"></div>
+              <div class="h-14 rounded-2xl skeleton-line"></div>
+              <div class="h-14 rounded-2xl skeleton-line"></div>
+              <div class="h-14 rounded-2xl skeleton-line"></div>
+            </div>
+          </div>
+
+          <!-- Error Box -->
+          <div id="diag-error" class="hidden p-4 rounded-2xl bg-roseTrap-50 border border-roseTrap-200 text-roseTrap-700 text-xs font-bold">
+            <p id="diag-error-msg"></p>
+            <button onclick="APP_CONTROLLER.fetchNextDiagnosticQuestion()" class="mt-2 px-3.5 py-1.5 rounded-xl bg-roseTrap-600 text-white">Retry Question</button>
+          </div>
+
+          <!-- Active Single Diagnostic Question Card -->
+          <div id="diag-question-card" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="diag-q-counter" class="text-xs font-extrabold uppercase tracking-wider text-brand-700 bg-brand-50 px-3 py-1 rounded-xl border border-brand-200">
+                Question 1 of 4
+              </span>
+              <button type="button" onclick="APP_CONTROLLER.toggleDiagHint()" class="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amberHint-50 hover:bg-amberHint-100 text-amberHint-700 border border-amberHint-200 transition-colors">
+                <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                <span>Need a Hint?</span>
+              </button>
+            </div>
+
+            <!-- Hint Reveal Box -->
+            <div id="diag-hint-box" class="hidden p-3.5 rounded-2xl bg-amberHint-50 border border-amberHint-200 text-xs sm:text-sm text-amberHint-800 flex items-start gap-2.5">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amberHint-600 shrink-0 mt-0.5"></i>
+              <span id="diag-hint-text"></span>
+            </div>
+
+            <!-- Question Text -->
+            <div id="diag-q-text" class="text-base sm:text-lg font-bold text-indigo-950 leading-snug md-content"></div>
+
+            <!-- Options Grid -->
+            <div id="diag-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <!-- Quick "I'm not sure" + Feedback -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button id="diag-notsure-btn" type="button" onclick="APP_CONTROLLER.submitDiagAnswer('not_sure')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-amberHint-100 text-slate-600 hover:text-amberHint-800 border border-slate-200 transition-colors">
+                I'm not sure yet (Step Down)
+              </button>
+              <button id="diag-next-btn" onclick="APP_CONTROLLER.advanceDiagnostic()" class="hidden px-6 py-2.5 rounded-2xl bg-gradient-to-r from-brand-600 to-skyAccent-500 text-white font-display font-bold text-sm shadow-violetGlow flex items-center gap-1.5">
+                <span id="diag-next-label">Next Adaptive Question</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Immediate Micro-Feedback -->
+            <div id="diag-feedback-box" class="hidden p-4 rounded-2xl border text-xs sm:text-sm"></div>
+          </div>
+
+          <!-- Stage 1 Summary Card (After Q4) -->
+          <div id="diag-summary-card" class="hidden space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-brand-50/70 border border-brand-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Before Score</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="diag-final-before" class="font-display font-bold text-4xl text-indigo-950">--%</span>
+                  <span id="diag-final-fraction" class="text-xs font-semibold text-slate-600">(--/4 right)</span>
+                </div>
+              </div>
+              <div class="p-5 rounded-2xl bg-skyAccent-50/70 border border-skyAccent-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-skyAccent-700">Detected Starting Level</span>
+                <div class="mt-2">
+                  <span id="diag-final-level" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-white border border-skyAccent-200 text-indigo-950 shadow-sm">
+                    Intermediate
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amberHint-50/80 border border-amberHint-200">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amberHint-700 mb-1">Diagnosis Summary</h3>
+              <p id="diag-final-summary" class="text-sm text-indigo-950 leading-relaxed"></p>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Knowledge Gaps Pinpointed</h3>
+              <div id="diag-final-gaps" class="space-y-2"></div>
+            </div>
+
+            <button onclick="APP_CONTROLLER.enterStage2()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-skyAccent-500 hover:from-brand-700 hover:to-skyAccent-600 text-white font-display font-bold text-sm shadow-violetGlow flex items-center justify-center gap-2 transition-all">
+              <span>Launch Visual Concept Explainer</span>
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== STAGE 2: RICH VISUAL & COLOR-CODED EXPLAINER ==================== -->
+        <div id="stage-2-panel" class="hidden space-y-5">
+          <!-- Main Visual Lesson Card -->
+          <div class="glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard overflow-hidden">
+            <!-- Header & Controls -->
+            <div class="px-5 sm:px-6 py-4 border-b border-indigo-100 bg-indigo-50/50 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Stage 2 · Visual &amp; Color-Coded Explainer</span>
+                <h2 id="lesson-topic-heading" class="font-display font-bold text-xl sm:text-2xl text-indigo-950">Topic</h2>
+              </div>
+
+              <!-- Live Controls: Language Switcher + Read Aloud + Save Note -->
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="live-language-select" onchange="APP_CONTROLLER.switchLanguageMidSession(this.value)"
+                  class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white text-xs font-bold text-indigo-950 focus:outline-none focus:border-brand-500 cursor-pointer" title="Switch language on the fly"></select>
+
+                <button id="read-aloud-btn" onclick="APP_CONTROLLER.toggleReadAloud()"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-brand-50 text-brand-700 border border-indigo-200 transition-colors">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  <span id="read-aloud-label">Read Aloud</span>
+                </button>
+
+                <button id="save-note-btn" onclick="APP_CONTROLLER.saveCurrentTakeawayToNotes()"
+                  class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emeraldOk-50 hover:bg-emeraldOk-100 text-emeraldOk-700 border border-emeraldOk-200 transition-colors">
+                  <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                  <span>Save Note</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Gap Selector Tabs (if multiple gaps) -->
+            <div id="lesson-gap-tabs" class="px-5 sm:px-6 pt-4 flex flex-wrap gap-2"></div>
+
+            <!-- Loading Skeleton for Visual Lesson -->
+            <div id="lesson-loading" class="p-6 space-y-4">
+              <div class="flex items-center gap-2.5 text-xs font-bold text-brand-700">
+                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                <span id="lesson-loading-text">Drawing visual concept diagram &amp; color-coded breakdown...</span>
+              </div>
+              <div class="h-44 w-full rounded-2xl skeleton-line"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="h-24 rounded-2xl skeleton-line"></div>
+                <div class="h-24 rounded-2xl skeleton-line"></div>
+              </div>
+            </div>
+
+            <!-- Error Box -->
+            <div id="lesson-error" class="hidden m-5 p-4 rounded-2xl bg-roseTrap-50 border border-roseTrap-200 text-roseTrap-700 text-xs font-bold">
+              <p id="lesson-error-msg"></p>
+              <button onclick="APP_CONTROLLER.loadVisualLesson()" class="mt-2 px-3 py-1.5 rounded-xl bg-roseTrap-600 text-white">Retry Lesson</button>
+            </div>
+
+            <!-- Rich Visual Lesson Body -->
+            <div id="lesson-content-body" class="hidden p-5 sm:p-6 space-y-5">
+
+              <!-- 1. Dynamic Visual SVG Concept Diagram -->
+              <div class="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50/40 to-skyAccent-50/40 p-4">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-700">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                    <span>Visual Concept Diagram</span>
+                  </span>
+                  <span id="diagram-caption" class="text-[11px] font-semibold text-slate-500">Generated for your level</span>
+                </div>
+                <div id="lesson-svg-container" class="w-full overflow-hidden rounded-xl bg-white border border-indigo-100 p-2 flex items-center justify-center min-h-[200px]"></div>
+              </div>
+
+              <!-- 2. Color-Coded Semantic Breakdown Blocks -->
+              <div class="grid grid-cols-1 gap-4">
+                <!-- Violet: Key Terms & Core Rule -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-brand-50/75 border border-brand-200">
+                  <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-700 mb-2">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span>Core Rule &amp; Key Terms</span>
+                  </div>
+                  <div id="lesson-core-rule" class="text-sm text-indigo-950 md-content"></div>
+                </div>
+
+                <!-- Sky-Blue: Personalized Interest Analogy -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-skyAccent-50/85 border border-skyAccent-200">
+                  <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-skyAccent-700 mb-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span id="lesson-analogy-title">Personalized Analogy</span>
+                  </div>
+                  <div id="lesson-analogy-body" class="text-sm text-indigo-950 md-content"></div>
+                </div>
+
+                <!-- Rose/Amber: Common Trap / Watch Out -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-roseTrap-50/80 border border-roseTrap-200">
+                  <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseTrap-700 mb-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Common Trap · Watch Out!</span>
+                  </div>
+                  <div id="lesson-trap-body" class="text-sm text-roseTrap-900 md-content"></div>
+                </div>
+
+                <!-- Emerald: 1-Sentence Golden Takeaway -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-emeraldOk-50/85 border border-emeraldOk-200 flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-xl bg-emeraldOk-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emeraldOk-700 block mb-1">1-Sentence Golden Takeaway</span>
+                    <p id="lesson-takeaway-body" class="text-sm font-bold text-emeraldOk-900 leading-relaxed"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. 1-Click Quick-Adapt Pills + Proceed to Stage 3 -->
+              <div class="pt-4 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="APP_CONTROLLER.adaptLesson('simpler')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-brand-50 text-brand-700 border border-indigo-200 transition-colors">
+                    Explain Simpler (ELI5)
+                  </button>
+                  <button onclick="APP_CONTROLLER.adaptLesson('example')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-skyAccent-50 text-skyAccent-700 border border-skyAccent-200 transition-colors">
+                    Show Another Example
+                  </button>
+                  <button onclick="APP_CONTROLLER.adaptLesson('deeper')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 transition-colors">
+                    Go Deeper
+                  </button>
+                </div>
+
+                <button onclick="APP_CONTROLLER.enterStage3()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-brand-600 to-skyAccent-500 hover:from-brand-700 hover:to-skyAccent-600 text-white font-display font-bold text-xs sm:text-sm shadow-violetGlow flex items-center gap-1.5 transition-all">
+                  <span>Test Me (Adaptive Check)</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Always-Visible "Ask a Doubt" Mini-Chat Box -->
+          <div class="glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                  <i data-lucide="message-circle-question" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="font-display font-bold text-sm text-indigo-950">Ask a Doubt Anytime</h3>
+                  <p class="text-[11px] text-slate-500">Ask in English, Malayalam, Hindi, or any language — get an instant color-coded answer.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="doubt-chat-feed" class="space-y-3 max-h-64 overflow-y-auto custom-scroll mb-3 empty:mb-0"></div>
+
+            <div class="flex items-end gap-2">
+              <input
+                id="doubt-input"
+                type="text"
+                placeholder="Type any doubt about this concept..."
+                onkeydown="if(event.key==='Enter') APP_CONTROLLER.sendDoubt()"
+                class="flex-1 px-4 py-2.5 rounded-2xl border border-indigo-200 bg-white text-sm text-indigo-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+              />
+              <button id="doubt-send-btn" onclick="APP_CONTROLLER.sendDoubt()" class="px-4 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 transition-colors">
+                <span>Ask</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STAGE 3: ADAPTIVE MASTERY CHECK ==================== -->
+        <div id="stage-3-panel" class="hidden glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-indigo-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amberHint-600">Stage 3 · Adaptive Mastery Gate</span>
+              <h2 class="font-display font-bold text-2xl text-indigo-950 mt-0.5">Prove It Under Dynamic Toughness</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="check-live-level-pill" class="px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700">
+                Level 2 · Core
+              </span>
+              <button onclick="APP_CONTROLLER.navigateToStage(2)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-indigo-200 text-slate-600 hover:text-brand-700">
+                ← Lesson
+              </button>
+            </div>
+          </div>
+
+          <!-- Mastery Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="check-progress-text" class="text-indigo-950">Mastery Gate: 0 of 3 passed</span>
+              <span id="check-shift-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+            </div>
+            <div class="w-full h-2.5 bg-indigo-100 rounded-full overflow-hidden">
+              <div id="check-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emeraldOk-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Auto Base-Building Step-Down Banner -->
+          <div id="check-stepdown-banner" class="hidden p-4 rounded-2xl bg-amberHint-50 border border-amberHint-200 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-amberHint-100 text-amberHint-700 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs sm:text-sm text-amberHint-900">
+              <p class="font-extrabold" id="check-stepdown-title">Auto Base-Building Activated</p>
+              <p class="mt-0.5 text-amberHint-800" id="check-stepdown-desc">Stepping down to lock in your foundation before climbing back up.</p>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="check-loading" class="py-6 space-y-4">
+            <div class="flex items-center gap-2.5 text-xs font-bold text-brand-700">
+              <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+              <span id="check-loading-text">Adjusting next question difficulty...</span>
+            </div>
+            <div class="h-5 w-2/3 rounded-lg skeleton-line"></div>
+            <div class="space-y-2.5 pt-2">
+              <div class="h-12 rounded-2xl skeleton-line"></div>
+              <div class="h-12 rounded-2xl skeleton-line"></div>
+              <div class="h-12 rounded-2xl skeleton-line"></div>
+              <div class="h-12 rounded-2xl skeleton-line"></div>
+            </div>
+          </div>
+
+          <!-- Error Box -->
+          <div id="check-error" class="hidden p-4 rounded-2xl bg-roseTrap-50 border border-roseTrap-200 text-roseTrap-700 text-xs font-bold">
+            <p id="check-error-msg"></p>
+            <button onclick="APP_CONTROLLER.loadCheckQuestion()" class="mt-2 px-3 py-1.5 rounded-xl bg-roseTrap-600 text-white">Retry</button>
+          </div>
+
+          <!-- Active Check Question -->
+          <div id="check-question-area" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">Pick the best answer:</span>
+              <button type="button" onclick="APP_CONTROLLER.toggleCheckHint()" class="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amberHint-50 hover:bg-amberHint-100 text-amberHint-700 border border-amberHint-200 transition-colors">
+                <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                <span>Hint</span>
+              </button>
+            </div>
+
+            <div id="check-hint-box" class="hidden p-3.5 rounded-2xl bg-amberHint-50 border border-amberHint-200 text-xs sm:text-sm text-amberHint-800"></div>
+
+            <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-4">
+              <div id="check-q-text" class="text-base font-bold text-indigo-950 md-content"></div>
+              <div id="check-options-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Color-Coded Micro-Explanation Feedback -->
+            <div id="check-feedback-box" class="hidden p-4 rounded-2xl border text-xs sm:text-sm"></div>
+
+            <div class="flex justify-end gap-2.5">
+              <button id="check-submit-btn" onclick="APP_CONTROLLER.submitCheckAnswer()" class="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-display font-bold text-sm shadow-violetGlow transition-all">
+                Check Answer
+              </button>
+              <button id="check-next-btn" onclick="APP_CONTROLLER.loadCheckQuestion()" class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-skyAccent-500 text-white font-display font-bold text-sm shadow-violetGlow transition-all">
+                Next Adaptive Question →
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage 3 Passed Banner -->
+          <div id="check-passed-banner" class="hidden p-5 rounded-2xl bg-emeraldOk-50 border border-emeraldOk-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-emeraldOk-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-emeraldOk-800">Adaptive Mastery Gate Passed!</h3>
+                <p class="text-xs sm:text-sm text-emeraldOk-700 mt-0.5">Final step: explain the concept in your own words to earn your Verified Proof of Learning card.</p>
+              </div>
+            </div>
+            <button onclick="APP_CONTROLLER.enterStage4()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-emeraldOk-600 hover:bg-emeraldOk-700 text-white font-display font-bold text-sm shrink-0 transition-all">
+              Stage 4: Teach Back →
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== STAGE 4: TEACH-BACK & VERIFIED PROOF ==================== -->
+        <div id="stage-4-panel" class="hidden glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-indigo-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emeraldOk-600">Stage 4 · Explain in Your Own Words</span>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-indigo-950 mt-0.5">Teach Back to Prove Real Mastery</h2>
+            </div>
+            <span id="feynman-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Ready</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-sm text-indigo-950">
+            <p class="font-bold">Imagine a friend asks you to explain <span id="feynman-topic-label" class="text-brand-700">this topic</span>.</p>
+            <p class="text-xs text-slate-600 mt-1">Write it in your own words (in your chosen language). LearnLoop will highlight what you nailed and pinpoint any exact misconception if something is off.</p>
+          </div>
+
+          <textarea
+            id="feynman-input"
+            rows="5"
+            placeholder="Explain the core idea in your own words here..."
+            class="w-full p-4 rounded-2xl border border-indigo-200 bg-white text-sm text-indigo-950 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition-all"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">Evaluated for accuracy, clarity &amp; resolved gaps.</span>
+            <button id="feynman-submit-btn" onclick="APP_CONTROLLER.submitFeynman()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-skyAccent-500 hover:from-brand-700 hover:to-skyAccent-600 disabled:opacity-50 text-white font-display font-bold text-sm shadow-violetGlow transition-all">
+              Verify My Understanding
+            </button>
+          </div>
+
+          <!-- Evaluation Result -->
+          <div id="feynman-result-box" class="hidden space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR: LIVE SUMMARY PANEL (4 cols) -->
+      <aside id="progress-sidebar" class="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-4 order-1 lg:order-2">
+
+        <!-- Live Score & Difficulty Card -->
+        <div class="glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Live Telemetry</span>
+            <span id="sidebar-difficulty-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Lvl 2 · Core</span>
+          </div>
+
+          <!-- Before vs Current Score -->
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-slate-500">Before Score</span>
+                <span id="sidebar-before-score" class="text-indigo-950">--%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="sidebar-before-bar" class="h-full bg-amberHint-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span class="text-brand-700">Current Mastery</span>
+                <span id="sidebar-after-score" class="text-brand-700">--%</span>
+              </div>
+              <div class="w-full h-2 bg-indigo-50 rounded-full overflow-hidden">
+                <div id="sidebar-after-bar" class="h-full bg-gradient-to-r from-brand-600 to-emeraldOk-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Language & Interest -->
+          <div class="pt-3 border-t border-indigo-100 flex flex-wrap gap-2">
+            <span id="sidebar-lang-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+              <i data-lucide="globe" class="w-3 h-3"></i><span>English</span>
+            </span>
+            <span id="sidebar-interest-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-skyAccent-50 text-skyAccent-700 border border-skyAccent-200">
+              <i data-lucide="sparkles" class="w-3 h-3"></i><span>Cricket</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Knowledge Gaps Status (Rose -> Emerald) -->
+        <div class="glass-card rounded-3xl border border-indigo-200/80 shadow-mvpCard p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Knowledge Gaps</span>
+            <span id="sidebar-gaps-count" class="text-[11px] font-bold text-brand-600">0 / 0 Mastered</span>
+          </div>
+          <div id="sidebar-gaps-list" class="space-y-2">
+            <p class="text-xs text-slate-400 italic">Complete Stage 1 to pinpoint your exact gaps.</p>
+          </div>
+        </div>
+
+        <!-- Proof Card Quick Button -->
+        <button onclick="APP_CONTROLLER.openProofModal()" class="w-full py-3 px-4 rounded-2xl glass-card hover:bg-emeraldOk-50 border border-indigo-200 hover:border-emeraldOk-300 text-indigo-950 hover:text-emeraldOk-700 text-xs font-bold shadow-sm flex items-center justify-center gap-2 transition-all">
+          <i data-lucide="award" class="w-4 h-4 text-emeraldOk-600"></i>
+          <span>View Proof of Learning Card</span>
+        </button>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OUT MY STUDY NOTES DRAWER ==================== -->
+  <div id="notes-backdrop" onclick="APP_CONTROLLER.toggleNotesDrawer(false)" class="hidden fixed inset-0 z-40 bg-indigo-950/35 backdrop-blur-xs"></div>
+  <aside id="notes-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white border-l border-indigo-200 shadow-2xl flex flex-col transition-transform duration-300 drawer-closed">
+    <div class="px-5 py-4 border-b border-indigo-100 flex items-center justify-between bg-indigo-50/50">
+      <div class="flex items-center gap-2">
+        <i data-lucide="bookmark" class="w-4 h-4 text-brand-600"></i>
+        <h3 class="font-display font-bold text-base text-indigo-950">My Study Notes</h3>
+      </div>
+      <button onclick="APP_CONTROLLER.toggleNotesDrawer(false)" class="p-1.5 rounded-xl text-slate-500 hover:bg-indigo-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="notes-list" class="flex-1 p-5 overflow-y-auto custom-scroll space-y-3">
+      <p class="text-xs text-slate-400 italic text-center py-8">No study notes saved yet. Click "Save Note" during your visual lesson!</p>
+    </div>
+
+    <div class="p-4 border-t border-indigo-100 bg-indigo-50/40 flex items-center gap-2">
+      <button onclick="APP_CONTROLLER.copyAllNotes()" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <span>Copy All Notes</span>
+      </button>
+      <button onclick="APP_CONTROLLER.clearAllNotes()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-roseTrap-50 border border-indigo-200 text-slate-500 hover:text-roseTrap-600 text-xs font-bold transition-colors">
+        Clear
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== VERIFIED PROOF OF LEARNING MODAL ==================== -->
+  <div id="proof-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="relative w-full max-w-2xl my-8">
+      <div id="proof-certificate-printable" class="bg-white rounded-3xl border border-indigo-200 shadow-2xl overflow-hidden">
+        <div class="h-2.5 bg-gradient-to-r from-brand-600 via-skyAccent-500 to-emeraldOk-500"></div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          <!-- Cert Header -->
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-indigo-100">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-skyAccent-500 text-white font-display font-bold text-base flex items-center justify-center shadow-violetGlow">LL</div>
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-brand-600">LearnLoop MVP · C3: A Tutor for Every Learner</p>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-indigo-950">Verified Proof of Learning</h2>
+              </div>
+            </div>
+            <span id="cert-verdict-pill" class="px-3 py-1.5 rounded-xl bg-emeraldOk-50 border border-emeraldOk-200 text-emeraldOk-700 text-xs font-extrabold shrink-0">In Progress</span>
+          </div>
+
+          <!-- Metadata Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 border-b border-indigo-100">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Topic</span>
+              <span id="cert-topic" class="text-sm font-bold text-indigo-950">--</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Language &amp; Interest</span>
+              <span id="cert-meta" class="text-sm font-bold text-indigo-950">--</span>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Level Journey</span>
+              <span id="cert-level-journey" class="text-sm font-bold text-brand-700">--</span>
+            </div>
+          </div>
+
+          <!-- Before -> After Progress & Adaptive Difficulty Curve -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-indigo-100">
+            <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-600">Before: <strong id="cert-before" class="text-indigo-950">--%</strong></span>
+                <span id="cert-growth" class="px-2 py-0.5 rounded-full bg-emeraldOk-100 text-emeraldOk-700 text-[11px]">+0%</span>
+                <span class="text-emeraldOk-700">After: <strong id="cert-after" class="text-sm">--%</strong></span>
+              </div>
+              <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-indigo-100 relative">
+                <div id="cert-before-bar" class="absolute top-0 left-0 h-full bg-amberHint-300 rounded-full" style="width: 0%"></div>
+                <div id="cert-after-bar" class="h-full bg-gradient-to-r from-brand-500 to-emeraldOk-500 rounded-full" style="width: 0%"></div>
+              </div>
+              <p class="text-[11px] text-slate-500">Measured from adaptive diagnostic to verified teach-back.</p>
+            </div>
+
+            <!-- Adaptive Difficulty Curve Mini-Chart -->
+            <div class="p-4 rounded-2xl bg-skyAccent-50/50 border border-skyAccent-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-skyAccent-700 block mb-2">Adaptive Difficulty Curve (Lvl 1–4)</span>
+              <div id="cert-curve-svg" class="w-full h-16 flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <!-- Verified Quote -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Learner's Verified Explanation</h3>
+            <blockquote id="cert-quote" class="p-4 rounded-2xl bg-indigo-50/40 border border-indigo-100 text-xs sm:text-sm italic text-indigo-950 leading-relaxed">
+              Complete Stage 4 (Teach Back) to record your verified explanation here.
+            </blockquote>
+          </div>
+
+          <!-- Modal Buttons -->
+          <div class="no-print pt-4 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2.5">
+            <button onclick="APP_CONTROLLER.closeProofModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">Close</button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Print / Save PDF</span>
+              </button>
+              <button onclick="APP_CONTROLLER.resetApp()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                Start New Topic
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VERCEL DEPLOY GUIDE MODAL ==================== -->
+  <div id="vercel-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl border border-indigo-200 shadow-2xl max-w-2xl w-full p-6 sm:p-7 my-8 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-indigo-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-skyAccent-600">Vercel Deployment Guide</span>
+          <h3 class="font-display font-bold text-xl text-indigo-950">Deploy Live for Hackathon Judges</h3>
+        </div>
+        <button onclick="document.getElementById('vercel-modal').classList.add('hidden')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <ol class="list-decimal ml-5 space-y-1.5 text-xs sm:text-sm text-slate-600">
+        <li>Upload this file as <strong><code>index.html</code></strong> to your GitHub repository.</li>
+        <li>Create <strong><code>api/gemini.js</code></strong> in your repo using the code below.</li>
+        <li>Import your repo on <strong>Vercel</strong> → Settings → Environment Variables → add <strong><code>GEMINI_API_KEY</code></strong> from Google AI Studio.</li>
+        <li><em>Tip:</em> To use Gemini Pro in Google AI Studio, update <code>APP_CONFIG.MODEL</code> in <code>index.html</code> to <code>'gemini-2.5-pro'</code>.</li>
+      </ol>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-indigo-950">api/gemini.js</span>
+          <button onclick="APP_CONTROLLER.copyVercelCode()" class="px-3 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold">Copy Code</button>
+        </div>
+        <pre id="vercel-api-code" class="bg-indigo-950 text-indigo-50 p-4 rounded-2xl text-xs overflow-x-auto leading-relaxed">export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  const { prompt, systemInstruction, responseMimeType, model } = req.body;
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return res.status(500).json({ error: 'Missing GEMINI_API_KEY in Vercel env' });
+
+  const modelName = model || 'gemini-2.5-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+  const payload = {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined,
+    generationConfig: responseMimeType ? { responseMimeType } : undefined
+  };
+
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    return res.status(r.status).json(data);
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+}</pre>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="document.getElementById('vercel-modal').classList.add('hidden')" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL (No window.confirm) ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-indigo-950/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-indigo-200 shadow-2xl max-w-sm w-full p-6">
+      <h3 class="font-display font-bold text-xl text-indigo-950 mb-1.5">Start a new topic?</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mb-5">Your current session progress will reset (your saved Study Notes will stay safe).</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('reset-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">Cancel</button>
+        <button onclick="APP_CONTROLLER.resetApp()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white">Yes, New Topic</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODULAR MVP ARCHITECTURE (Easy for Hackathon Teams to Customize)
+       1. APP_CONFIG      2. API_CLIENT      3. STATE
+       4. PROMPTS         5. UI_RENDERERS    6. APP_CONTROLLER
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. APP_CONFIG — Edit model, topics, languages, interests, or proxy here
+       ========================================================================= */
+    const APP_CONFIG = {
+      // Uses gemini-3-flash-preview in Canvas preview; on Vercel with your Google AI Studio key,
+      // you can swap this to 'gemini-2.5-flash' or 'gemini-2.5-pro' anytime!
+      MODEL: "gemini-3-flash-preview",
+      API_KEY: "", // Leave empty! Injected automatically in preview; hidden in Vercel env var.
+      VERCEL_PROXY_URL: "/api/gemini",
+      USE_VERCEL_PROXY: window.location.hostname.includes("vercel.app"),
+
+      DIFFICULTY_LEVELS: {
+        1: { label: "Foundations", short: "Lvl 1 · Foundations", color: "bg-skyAccent-50 text-skyAccent-700 border-skyAccent-200" },
+        2: { label: "Core",        short: "Lvl 2 · Core",        color: "bg-brand-50 text-brand-700 border-brand-200" },
+        3: { label: "Applied",     short: "Lvl 3 · Applied",     color: "bg-amberHint-50 text-amberHint-700 border-amberHint-200" },
+        4: { label: "Challenge",   short: "Lvl 4 · Challenge",   color: "bg-roseTrap-50 text-roseTrap-700 border-roseTrap-200" }
+      },
+
+      QUICK_TOPICS: [
+        "Recursion in Programming",
+        "Photosynthesis",
+        "Supply & Demand",
+        "Ohm's Law",
+        "Bayes' Theorem"
+      ],
+
+      LANGUAGES: [
+        "English",
+        "Malayalam (മലയാളം)",
+        "Hindi (हिन्दी)",
+        "Telugu (తెలుగు)",
+        "Tamil (தமிழ்)",
+        "Hinglish",
+        "Kannada (ಕನ್ನಡ)",
+        "Spanish (Español)"
+      ],
+
+      INTERESTS: [
+        { label: "Cricket", icon: "trophy" },
+        { label: "Gaming", icon: "gamepad-2" },
+        { label: "Movies & Anime", icon: "clapperboard" },
+        { label: "Space", icon: "rocket" },
+        { label: "Music", icon: "music" },
+        { label: "Cooking", icon: "chef-hat" },
+        { label: "Football", icon: "circle-dot" }
+      ],
+
+      DIAG_TOTAL_QUESTIONS: 4,
+      CHECK_REQUIRED_PASSES: 3
+    };
+
+    /* =========================================================================
+       2. API_CLIENT — Seamless Preview + Vercel /api/gemini Proxy + Safe JSON
+       ========================================================================= */
+    const API_CLIENT = {
+      async generate({ systemInstruction, prompt, expectJSON = true }) {
+        const responseMimeType = expectJSON ? "application/json" : undefined;
+        const delays = [1000, 2000, 4000, 8000];
+        let lastError = null;
+
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            let response;
+            if (APP_CONFIG.USE_VERCEL_PROXY) {
+              response = await this._callProxy(prompt, systemInstruction, responseMimeType);
+            } else {
+              response = await this._callDirect(prompt, systemInstruction, responseMimeType);
+              // Fallback to Vercel proxy if running on custom domain with proxy
+              if (response.status === 400 || response.status === 401 || response.status === 403) {
+                const proxyResp = await this._callProxy(prompt, systemInstruction, responseMimeType).catch(() => null);
+                if (proxyResp && proxyResp.ok) {
+                  APP_CONFIG.USE_VERCEL_PROXY = true;
+                  response = proxyResp;
+                }
+              }
+            }
+
+            if (!response.ok) {
+              if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              const errTxt = await response.text().catch(() => "");
+              throw new Error(`API error (${response.status}): ${errTxt.slice(0, 120)}`);
+            }
+
+            const data = await response.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error("Empty response from Gemini.");
+
+            if (!expectJSON) return rawText;
+            const parsed = this.safeParseJSON(rawText);
+            if (!parsed) throw new Error("Could not parse AI JSON response.");
+            return parsed;
+          } catch (err) {
+            lastError = err;
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+          }
+        }
+        throw lastError || new Error("Unable to reach Gemini API.");
+      },
+
+      _callDirect(prompt, systemInstruction, responseMimeType) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${APP_CONFIG.MODEL}:generateContent?key=${APP_CONFIG.API_KEY}`;
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            systemInstruction: systemInstruction ? { parts: [{ text: systemInstruction }] } : undefined,
+            generationConfig: responseMimeType ? { responseMimeType } : undefined
+          })
+        });
+      },
+
+      _callProxy(prompt, systemInstruction, responseMimeType) {
+        return fetch(APP_CONFIG.VERCEL_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt, systemInstruction, responseMimeType, model: APP_CONFIG.MODEL
+          })
+        });
+      },
+
+      safeParseJSON(rawText) {
+        if (!rawText || typeof rawText !== "string") return null;
+        const cleaned = rawText.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (_) {
+          const first = cleaned.indexOf("{");
+          const last = cleaned.lastIndexOf("}");
+          if (first !== -1 && last > first) {
+            try { return JSON.parse(cleaned.slice(first, last + 1)); } catch (__) { return null; }
+          }
+          return null;
+        }
+      }
+    };
+
+    /* =========================================================================
+       3. STATE — Centralized App State
+       ========================================================================= */
+    function createSessionState(existingNotes = []) {
+      return {
+        stage: 0, // 0=Setup, 1=Diagnose, 2=Explain, 3=Check, 4=TeachBack
+        maxUnlockedStage: 0,
+        topic: "",
+        language: APP_CONFIG.LANGUAGES[0],
+        interest: "Cricket",
+        fontSizePx: 16,
+
+        // Gamification
+        xp: 0,
+        streak: 0,
+
+        // Live Difficulty (1..4) & Trajectory
+        difficultyLevel: 2, // Starts at Level 2 (Core)
+        difficultyHistory: [], // [{ stage, qNum, level, correct }]
+
+        // Scores & Gaps
+        beforeScore: null,
+        currentScore: null,
+        startingLabel: null, // Beginner | Intermediate | Good
+        diagnosisSummary: "",
+        gaps: [], // [{ id, title, description, status: 'pending' | 'mastered' }]
+
+        // Stage 1: Real-Time Adaptive Diagnosis (1-by-1)
+        diagIndex: 0, // 0..3
+        diagActiveQuestion: null,
+        diagRecords: [], // [{ question, level, correct, chosenText, correctText }]
+        diagAnsweredCurrent: false,
+        diagComplete: false,
+
+        // Stage 2: Rich Visual Explainer + Doubt Chat
+        activeGapIndex: 0,
+        lessonCache: {}, // { gapIndex: { svg, caption, flow_steps, core_rule, analogy, common_trap, golden_takeaway } }
+        currentLesson: null,
+        doubtMessages: [],
+        isDoubtBusy: false,
+        isSpeaking: false,
+
+        // Stage 3: Adaptive Mastery Check (3 passes required)
+        checkPassedCount: 0,
+        checkActiveQuestion: null,
+        checkSelectedOption: null,
+        checkResolved: false,
+        checkPreviousQs: [],
+        checkStageComplete: false,
+
+        // Stage 4: Teach-Back
+        feynman: {
+          submitted: false,
+          passed: false,
+          score: null,
+          nailed: [],
+          mistakes: [],
+          correction: "",
+          studentText: ""
+        },
+
+        // Persistent Study Notes
+        studyNotes: existingNotes
+      };
+    }
+
+    let STATE = createSessionState();
+
+    /* =========================================================================
+       4. PROMPTS — All AI Prompt Templates in One Place
+       ========================================================================= */
+    const PROMPTS = {
+      nextDiagnosticQuestion(topic, language, interest, qNum, levelNum, previousRecords) {
+        const levelName = APP_CONFIG.DIFFICULTY_LEVELS[levelNum].label;
+        const prevContext = previousRecords.length
+          ? previousRecords.map((r, i) => `Q${i + 1} (Lvl ${r.level}): "${r.question}" -> Student was ${r.correct ? "CORRECT" : "INCORRECT"}`).join("\n")
+          : "This is the first question.";
+
+        return {
+          systemInstruction: `You are LearnLoop, an adaptive diagnostic tutor.
+CRITICAL LANGUAGE RULE: Write ALL fields strictly in ${language}.
+Return ONLY valid JSON.`,
+          prompt: `Generate Question ${qNum} of 4 for the topic "${topic}" at Difficulty Level ${levelNum} (${levelName}).
+Difficulty guide:
+- Level 1 (Foundations): Very basic intuition, simple terminology, easy warm-up.
+- Level 2 (Core): Standard core concept understanding.
+- Level 3 (Applied): Real-world scenario application (lightly weave in "${interest}" if natural).
+- Level 4 (Challenge): Tricky edge-case or misconception trap.
+
+Previous diagnostic history (DO NOT repeat concepts/questions):
+${prevContext}
+
+Return JSON:
+{
+  "question": "<concise question strictly in ${language}>",
+  "options": ["<opt A>", "<opt B>", "<opt C>", "<opt D>"],
+  "correctIndex": <integer 0-3>,
+  "hint": "<short 1-sentence clue that nudges thinking WITHOUT giving away the answer, in ${language}>",
+  "brief_feedback": "<1-sentence friendly explanation of the right answer, in ${language}>"
+}`
+        };
+      },
+
+      summarizeDiagnosis(topic, language, records, beforeScore, startingLabel) {
+        const summaryLog = records.map((r, i) =>
+          `Q${i + 1} (Lvl ${r.level}): ${r.question} | Correct: ${r.correctText} | Student: ${r.chosenText} (${r.correct ? "RIGHT" : "WRONG"})`
+        ).join("\n");
+
+        return {
+          systemInstruction: `You are LearnLoop, an insightful personal AI tutor.
+CRITICAL LANGUAGE RULE: Write ALL text strictly in ${language}.
+Return ONLY valid JSON.`,
+          prompt: `Analyze this 4-question adaptive diagnosis on "${topic}".
+Before Score: ${beforeScore}% | Detected Level: ${startingLabel}.
+History:
+${summaryLog}
+
+Return JSON:
+{
+  "diagnosis_summary": "<friendly 2-sentence summary of their strengths and exact blind spots, in ${language}>",
+  "gaps": [
+    {
+      "id": "gap_1",
+      "title": "<short 3-5 word gap title in ${language}>",
+      "description": "<1-sentence concrete description of what to fix, in ${language}>"
+    }
+  ]
+}
+Include 2 to 3 specific gaps.`
+        };
+      },
+
+      visualConceptLesson(topic, language, interest, levelLabel, focusGap, adaptMode = null) {
+        const adaptNote = adaptMode === "simpler"
+          ? "ADAPTATION REQUEST: Re-explain MUCH SIMPLER (ELI5 style), ultra-short sentences, zero jargon."
+          : adaptMode === "example"
+            ? `ADAPTATION REQUEST: Give a completely FRESH, vivid analogy from "${interest}".`
+            : adaptMode === "deeper"
+              ? "ADAPTATION REQUEST: Go DEEPER with sharper precision, edge cases, and why it works under the hood."
+              : "";
+
+        return {
+          systemInstruction: `You are LearnLoop, a master visual teacher.
+CRITICAL LANGUAGE RULE: Write ALL explanations, labels, and SVG text strictly in ${language}.
+Highlight key terms inside text using double equals like ==Key Term== so the UI can color-highlight them.
+Return ONLY valid JSON.`,
+          prompt: `Create a rich, visual, color-coded mini-lesson on "${topic}" focusing on: "${focusGap.title} — ${focusGap.description}".
+Learner Level: ${levelLabel} | Student Interest: ${interest}.
+${adaptNote}
+
+SVG DIAGRAM REQUIREMENT:
+Generate a clean, valid inline SVG string in "svg_diagram" with:
+- Exact attribute: viewBox="0 0 600 280"
+- Clean white/soft-lavender background, crisp rounded rectangles (<rect rx="14">), clear directional arrows (<line> or <path> with arrowhead), short readable labels (font-family="sans-serif", font-size="13" or "14", bold).
+- Use ONLY violet (#4F46E5 / #EEF2FF), sky-blue (#0284C7 / #E0F2FE), emerald (#059669 / #ECFDF5), and dark indigo (#1E1B4B) text.
+- ZERO overlapping text, keep labels short (2-4 words per box).
+
+Return JSON:
+{
+  "svg_diagram": "<svg viewBox='0 0 600 280' xmlns='http://www.w3.org/2000/svg'>...</svg>",
+  "diagram_caption": "<short 1-sentence caption explaining the diagram, in ${language}>",
+  "flow_steps": ["<Step 1 short label>", "<Step 2 short label>", "<Step 3 short label>"],
+  "core_rule": "<clear 2-3 sentence explanation of the core rule with 2-4 ==Key Terms== highlighted, in ${language}>",
+  "analogy": "<vivid, fun 2-3 sentence analogy using '${interest}' with ==highlighted parallels==, in ${language}>",
+  "common_trap": "<1-2 sentence warning about the #1 mistake learners make here, in ${language}>",
+  "golden_takeaway": "<1 punchy, memorable sentence summarizing the whole concept, in ${language}>"
+}`
+        };
+      },
+
+      answerDoubt(topic, language, interest, levelLabel, userDoubt) {
+        return {
+          systemInstruction: `You are LearnLoop's friendly Doubt-Solver.
+Write strictly in ${language}. Highlight key terms using ==term==.
+Return ONLY valid JSON.`,
+          prompt: `Topic: "${topic}" | Level: ${levelLabel} | Interest: ${interest}.
+Student's doubt: "${userDoubt}"
+
+Give a super clear, encouraging 2-3 sentence answer using a quick "${interest}" example if helpful.
+Return JSON:
+{
+  "answer": "<clear explanation with ==highlighted terms== strictly in ${language}>",
+  "quick_tip": "<1 short takeaway tip in ${language}>"
+}`
+        };
+      },
+
+      adaptiveCheckQuestion(topic, language, interest, levelNum, gaps, prevQuestions) {
+        const levelName = APP_CONFIG.DIFFICULTY_LEVELS[levelNum].label;
+        return {
+          systemInstruction: `You are LearnLoop's Adaptive Mastery Gate Designer.
+Write strictly in ${language}. Return ONLY valid JSON.`,
+          prompt: `Create ONE fresh multiple-choice mastery check question for "${topic}" at Difficulty Level ${levelNum} (${levelName}).
+Target these gaps: ${JSON.stringify(gaps)}.
+Lightly incorporate "${interest}" if natural.
+Avoid repeating: ${prevQuestions.join(" | ") || "None"}.
+
+Return JSON:
+{
+  "question": "<fresh question strictly in ${language}>",
+  "options": ["<opt A>", "<opt B>", "<opt C>", "<opt D>"],
+  "correctIndex": <integer 0-3>,
+  "hint": "<short 1-sentence hint in ${language}>",
+  "correct_explanation": "<2-sentence encouraging explanation with ==key terms== in ${language}>",
+  "wrong_remediation": "<2-sentence simple base-building explanation using '${interest}' if the student misses it, in ${language}>"
+}`
+        };
+      },
+
+      evaluateTeachBack(topic, language, interest, gaps, studentText) {
+        return {
+          systemInstruction: `You are LearnLoop's Mastery Verifier.
+Write strictly in ${language}. Return ONLY valid JSON.`,
+          prompt: `Evaluate the student's "Explain in Your Own Words" teach-back for "${topic}":
+"${studentText}"
+Original gaps: ${JSON.stringify(gaps)}
+
+Grade honestly on conceptual accuracy and clarity. Pass if score >= 75 and no major misconception remains.
+Return JSON:
+{
+  "passed": <boolean>,
+  "score": <integer 0-100>,
+  "verdict": "<short 2-4 word badge like 'Verified Mastery!' or 'Almost There!'>",
+  "nailed": ["<1-2 specific things they explained accurately, in ${language}>"],
+  "mistakes": ["<specific misconception or missing piece — empty array if passed cleanly, in ${language}>"],
+  "correction": "<if failed: friendly fix using '${interest}'; if passed: warm praise, in ${language}>"
+}`
+        };
+      }
+    };
+
+    /* =========================================================================
+       5. UI_RENDERERS — Safe Formatting, SVG Sanitizer & DOM Updates
+       ========================================================================= */
+    const UI_RENDERERS = {
+      escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+
+      /**
+       * Renders markdown + semantic ==highlighted terms== into violet/sky/emerald badges.
+       */
+      renderRichText(md, highlightTheme = "violet") {
+        if (!md) return "";
+        let text = this.escapeHTML(md);
+        const kwClass = highlightTheme === "sky" ? "kw-sky" : highlightTheme === "emerald" ? "kw-emerald" : "kw-violet";
+
+        // Highlight ==term==
+        text = text.replace(/==([^=]+)==/g, `<span class="${kwClass}">$1</span>`);
+        text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
+        text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+        const lines = text.split(/\r?\n/);
+        let html = "", inUl = false;
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) { if (inUl) { html += "</ul>"; inUl = false; } continue; }
+          if (/^[-*•]\s+/.test(t)) {
+            if (!inUl) { html += "<ul>"; inUl = true; }
+            html += `<li>${t.replace(/^[-*•]\s+/, "")}</li>`;
+          } else {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            html += `<p>${t}</p>`;
+          }
+        }
+        if (inUl) html += "</ul>";
+        return html;
+      },
+
+      /**
+       * Safely sanitizes dynamic SVG returned by Gemini, or builds a crisp fallback visual flow diagram.
+       */
+      renderSafeSVG(svgString, flowSteps = []) {
+        if (typeof svgString === "string" && svgString.includes("<svg") && svgString.includes("</svg>")) {
+          const match = svgString.match(/<svg[\s\S]*?<\/svg>/i);
+          if (match) {
+            let clean = match[0]
+              .replace(/<script[\s\S]*?<\/script>/gi, "")
+              .replace(/\son\w+="[^"]*"/gi, "")
+              .replace(/\son\w+='[^']*'/gi, "");
+            // Ensure responsive sizing
+            if (!/class=/.test(clean.slice(0, 80))) {
+              clean = clean.replace(/<svg/i, '<svg class="w-full h-auto max-h-[270px]"');
+            }
+            return clean;
+          }
+        }
+        // Fallback visual flow diagram (never looks broken!)
+        const steps = (Array.isArray(flowSteps) && flowSteps.length >= 2)
+          ? flowSteps.slice(0, 3)
+          : ["Core Input", "Key Mechanism", "Resulting Outcome"];
+        return `
+          <div class="w-full py-6 px-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+            ${steps.map((step, idx) => `
+              <div class="flex-1 w-full sm:w-auto p-3.5 rounded-2xl border text-center ${
+                idx === 0 ? "bg-brand-50 border-brand-200 text-brand-800"
+                : idx === 1 ? "bg-skyAccent-50 border-skyAccent-200 text-skyAccent-800"
+                : "bg-emeraldOk-50 border-emeraldOk-200 text-emeraldOk-800"
+              }">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-70 block mb-1">Step ${idx + 1}</span>
+                <span class="text-xs sm:text-sm font-bold">${this.escapeHTML(step)}</span>
+              </div>
+              ${idx < steps.length - 1 ? `<i data-lucide="arrow-right" class="w-5 h-5 text-indigo-300 shrink-0 rotate-90 sm:rotate-0"></i>` : ""}
+            `).join("")}
+          </div>
+        `;
+      },
+
+      initSetupControls() {
+        document.getElementById("quick-topics-container").innerHTML = APP_CONFIG.QUICK_TOPICS.map(t => `
+          <button type="button" onclick="APP_CONTROLLER.pickQuickTopic('${this.escapeHTML(t).replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50/80 hover:bg-brand-100 text-indigo-900 hover:text-brand-700 border border-indigo-200 transition-colors">
+            ${this.escapeHTML(t)}
+          </button>
+        `).join("");
+
+        const langOpts = APP_CONFIG.LANGUAGES.map(l => `<option value="${this.escapeHTML(l)}">${this.escapeHTML(l)}</option>`).join("");
+        document.getElementById("language-select").innerHTML = langOpts;
+        document.getElementById("live-language-select").innerHTML = langOpts;
+
+        this.renderInterestChips();
+        lucide.createIcons();
+      },
+
+      renderInterestChips() {
+        document.getElementById("interest-chips-container").innerHTML = APP_CONFIG.INTERESTS.map(item => {
+          const active = STATE.interest === item.label;
+          return `
+            <button type="button" onclick="APP_CONTROLLER.selectInterest('${this.escapeHTML(item.label)}')"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                active
+                  ? "bg-brand-600 text-white border-brand-600 shadow-sm"
+                  : "bg-white hover:bg-skyAccent-50 text-indigo-950 border-indigo-200"
+              }">
+              <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
+              <span>${this.escapeHTML(item.label)}</span>
+            </button>
+          `;
+        }).join("");
+        lucide.createIcons();
+      },
+
+      renderWorkspace() {
+        const isSetup = STATE.stage === 0;
+        document.getElementById("view-setup").classList.toggle("hidden", !isSetup);
+
+        const ws = document.getElementById("view-workspace");
+        ws.classList.toggle("hidden", isSetup);
+        ws.classList.toggle("grid", !isSetup);
+
+        document.getElementById("header-stepper").classList.toggle("hidden", isSetup);
+        document.getElementById("header-stepper").classList.toggle("xl:flex", !isSetup);
+        document.getElementById("mobile-stepper").classList.toggle("hidden", isSetup);
+
+        // Update XP & Streak
+        document.getElementById("xp-display").textContent = STATE.xp;
+        document.getElementById("streak-display").textContent = STATE.streak;
+        document.getElementById("notes-count-badge").textContent = STATE.studyNotes.length;
+
+        if (isSetup) return;
+
+        // Show active stage panel
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById(`stage-${i}-panel`).classList.toggle("hidden", STATE.stage !== i);
+        }
+
+        // Update stepper pills
+        for (let i = 1; i <= 4; i++) {
+          const btn = document.getElementById(`step-btn-${i}`);
+          const mBtn = document.getElementById(`m-step-btn-${i}`);
+          const num = btn.querySelector("span:first-child");
+          const isActive = STATE.stage === i;
+          const isDone = i < STATE.stage || (i === 4 && STATE.feynman.passed);
+          const isLocked = i > STATE.maxUnlockedStage;
+
+          btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            isActive ? "bg-white text-brand-700 shadow-sm border border-brand-200"
+            : isDone ? "text-emeraldOk-700 hover:bg-emeraldOk-50"
+            : isLocked ? "text-slate-400 cursor-not-allowed"
+            : "text-slate-600 hover:bg-white/70"
+          }`;
+          num.className = `w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+            isActive ? "bg-brand-600 text-white" : isDone ? "bg-emeraldOk-500 text-white" : "bg-indigo-100 text-indigo-500"
+          }`;
+          num.textContent = isDone && !isActive ? "✓" : String(i);
+
+          mBtn.className = `px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center transition-all ${
+            isActive ? "bg-brand-600 text-white"
+            : isDone ? "bg-emeraldOk-50 text-emeraldOk-700 border border-emeraldOk-200"
+            : isLocked ? "bg-slate-100 text-slate-400"
+            : "bg-indigo-50 text-indigo-900"
+          }`;
+        }
+
+        this.renderSidebar();
+        lucide.createIcons();
+      },
+
+      renderSidebar() {
+        const lvl = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel] || APP_CONFIG.DIFFICULTY_LEVELS[2];
+        const lvlBadge = document.getElementById("sidebar-difficulty-badge");
+        lvlBadge.textContent = lvl.short;
+        lvlBadge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${lvl.color}`;
+
+        document.getElementById("mobile-summary-pill").textContent = `${lvl.short} · ${STATE.currentScore ?? "--"}%`;
+        document.getElementById("sidebar-before-score").textContent = STATE.beforeScore !== null ? `${STATE.beforeScore}%` : "--%";
+        document.getElementById("sidebar-after-score").textContent = STATE.currentScore !== null ? `${STATE.currentScore}%` : "--%";
+        document.getElementById("sidebar-before-bar").style.width = `${STATE.beforeScore ?? 0}%`;
+        document.getElementById("sidebar-after-bar").style.width = `${STATE.currentScore ?? 0}%`;
+
+        document.getElementById("sidebar-lang-pill").innerHTML = `<i data-lucide="globe" class="w-3 h-3"></i><span>${this.escapeHTML(STATE.language)}</span>`;
+        document.getElementById("sidebar-interest-pill").innerHTML = `<i data-lucide="sparkles" class="w-3 h-3"></i><span>${this.escapeHTML(STATE.interest)}</span>`;
+
+        // Gaps list (Rose -> Emerald)
+        const mastered = STATE.gaps.filter(g => g.status === "mastered").length;
+        document.getElementById("sidebar-gaps-count").textContent = `${mastered} / ${STATE.gaps.length} Mastered`;
+        const gapsEl = document.getElementById("sidebar-gaps-list");
+
+        if (!STATE.gaps.length) {
+          gapsEl.innerHTML = `<p class="text-xs text-slate-400 italic">Complete Stage 1 to pinpoint your exact gaps.</p>`;
+        } else {
+          gapsEl.innerHTML = STATE.gaps.map(g => {
+            const ok = g.status === "mastered";
+            return `
+              <div class="p-3 rounded-2xl border transition-all ${ok ? "bg-emeraldOk-50/80 border-emeraldOk-200" : "bg-roseTrap-50/60 border-roseTrap-200"}">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-xs font-bold ${ok ? "text-emeraldOk-800 line-through decoration-emeraldOk-400" : "text-indigo-950"}">${this.escapeHTML(g.title)}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${ok ? "bg-emeraldOk-100 text-emeraldOk-700" : "bg-roseTrap-100 text-roseTrap-700"}">${ok ? "Mastered ✓" : "Gap"}</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1 leading-snug">${this.escapeHTML(g.description)}</p>
+              </div>
+            `;
+          }).join("");
+        }
+      },
+
+      renderDiagTrajectory() {
+        const bar = document.getElementById("diag-trajectory-bar");
+        const cells = [];
+        for (let i = 0; i < APP_CONFIG.DIAG_TOTAL_QUESTIONS; i++) {
+          const rec = STATE.diagRecords[i];
+          const isCurrent = i === STATE.diagIndex && !STATE.diagComplete;
+          const levelNum = rec ? rec.level : (isCurrent ? STATE.difficultyLevel : null);
+          const lvlLabel = levelNum ? APP_CONFIG.DIFFICULTY_LEVELS[levelNum].label : "Upcoming";
+
+          let style = "bg-white border-indigo-100 text-slate-400";
+          let statusIcon = `Q${i + 1}`;
+          if (rec) {
+            style = rec.correct
+              ? "bg-emeraldOk-50 border-emeraldOk-200 text-emeraldOk-700"
+              : "bg-roseTrap-50 border-roseTrap-200 text-roseTrap-700";
+            statusIcon = rec.correct ? `Q${i + 1} ✓` : `Q${i + 1} ✕`;
+          } else if (isCurrent) {
+            style = "bg-brand-600 border-brand-600 text-white shadow-sm";
+          }
+
+          cells.push(`
+            <div class="p-2 rounded-xl border text-center transition-all ${style}">
+              <span class="text-[10px] font-extrabold block">${statusIcon}</span>
+              <span class="text-[11px] font-bold truncate block">${levelNum ? `L${levelNum} ${lvlLabel}` : "—"}</span>
+            </div>
+          `);
+        }
+        bar.innerHTML = cells.join("");
+
+        const lvlInfo = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel];
+        const pill = document.getElementById("diag-live-level-pill");
+        pill.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold ${lvlInfo.color}`;
+        pill.innerHTML = `<i data-lucide="gauge" class="w-3.5 h-3.5"></i><span>${lvlInfo.short}</span>`;
+      },
+
+      renderDifficultyCurveSVG() {
+        const pts = STATE.difficultyHistory;
+        if (!pts.length) {
+          return `<span class="text-[11px] text-slate-400 italic">Complete questions to plot curve</span>`;
+        }
+        const w = 240, h = 60, padX = 16, padY = 10;
+        const stepX = pts.length > 1 ? (w - padX * 2) / (pts.length - 1) : 0;
+        const yForLevel = lvl => h - padY - ((lvl - 1) / 3) * (h - padY * 2);
+
+        const coords = pts.map((p, i) => ({
+          x: pts.length === 1 ? w / 2 : padX + i * stepX,
+          y: yForLevel(p.level),
+          correct: p.correct,
+          level: p.level
+        }));
+
+        const poly = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+        return `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-16">
+            <line x1="${padX}" y1="${yForLevel(1)}" x2="${w - padX}" y2="${yForLevel(1)}" stroke="#E0E7FF" stroke-dasharray="3 3" />
+            <line x1="${padX}" y1="${yForLevel(4)}" x2="${w - padX}" y2="${yForLevel(4)}" stroke="#E0E7FF" stroke-dasharray="3 3" />
+            ${coords.length > 1 ? `<polyline fill="none" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />` : ""}
+            ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="${c.correct ? "#059669" : "#E11D48"}" stroke="#FFFFFF" stroke-width="1.5" />`).join("")}
+          </svg>
+        `;
+      },
+
+      renderStudyNotesDrawer() {
+        const list = document.getElementById("notes-list");
+        document.getElementById("notes-count-badge").textContent = STATE.studyNotes.length;
+        if (!STATE.studyNotes.length) {
+          list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-8">No study notes saved yet. Click "Save Note" during your visual lesson!</p>`;
+          return;
+        }
+        list.innerHTML = STATE.studyNotes.map((n, idx) => `
+          <div class="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-brand-700">${this.escapeHTML(n.title)}</span>
+              <button onclick="APP_CONTROLLER.deleteNote(${idx})" class="text-slate-400 hover:text-roseTrap-600 text-xs">✕</button>
+            </div>
+            <p class="text-xs text-indigo-950 leading-relaxed">${this.escapeHTML(n.takeaway)}</p>
+          </div>
+        `).join("");
+      },
+
+      showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        const colors = {
+          info: "bg-indigo-950 text-white",
+          success: "bg-emeraldOk-600 text-white",
+          warning: "bg-amberHint-600 text-white",
+          error: "bg-roseTrap-600 text-white"
+        };
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold ${colors[type] || colors.info} transition-all duration-300 translate-y-2 opacity-0`;
+        el.textContent = msg;
+        container.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+        setTimeout(() => {
+          el.classList.add("translate-y-2", "opacity-0");
+          setTimeout(() => el.remove(), 300);
+        }, 3000);
+      }
+    };
+
+    /* =========================================================================
+       6. APP_CONTROLLER — Stage Flows, Adaptive Engine, Speech & Confetti
+       ========================================================================= */
+    const APP_CONTROLLER = {
+      pickQuickTopic(topic) {
+        const el = document.getElementById("topic-input");
+        el.value = topic;
+        el.focus();
+      },
+
+      selectInterest(label) {
+        STATE.interest = label;
+        document.getElementById("custom-interest-input").value = "";
+        UI_RENDERERS.renderInterestChips();
+      },
+
+      handleCustomInterestInput(val) {
+        if (val.trim()) {
+          STATE.interest = val.trim();
+          UI_RENDERERS.renderInterestChips();
+        }
+      },
+
+      adjustFontSize(delta) {
+        STATE.fontSizePx = Math.max(14, Math.min(19, STATE.fontSizePx + delta));
+        document.documentElement.style.setProperty("--base-font-size", `${STATE.fontSizePx}px`);
+      },
+
+      toggleMobileSidebar() {
+        document.getElementById("progress-sidebar").classList.toggle("hidden");
+        document.getElementById("mobile-sidebar-chevron").classList.toggle("rotate-180");
+      },
+
+      toggleNotesDrawer(open) {
+        const drawer = document.getElementById("notes-drawer");
+        const backdrop = document.getElementById("notes-backdrop");
+        if (open) {
+          UI_RENDERERS.renderStudyNotesDrawer();
+          backdrop.classList.remove("hidden");
+          drawer.classList.remove("drawer-closed");
+          drawer.classList.add("drawer-open");
+        } else {
+          backdrop.classList.add("hidden");
+          drawer.classList.remove("drawer-open");
+          drawer.classList.add("drawer-closed");
+        }
+      },
+
+      navigateToStage(target) {
+        if (target > STATE.maxUnlockedStage) {
+          UI_RENDERERS.showToast("Complete the current stage to unlock this step!", "warning");
+          return;
+        }
+        this.stopReadAloud();
+        STATE.stage = target;
+        UI_RENDERERS.renderWorkspace();
+      },
+
+      awardXP(points, incrementStreak = false) {
+        STATE.xp += points;
+        if (incrementStreak) STATE.streak++;
+        else if (incrementStreak === false) STATE.streak = 0;
+        document.getElementById("xp-display").textContent = STATE.xp;
+        document.getElementById("streak-display").textContent = STATE.streak;
+      },
+
+      // ---------- STAGE 1: REAL-TIME ADAPTIVE DIAGNOSIS ----------
+      async startDiagnostic() {
+        const topic = document.getElementById("topic-input").value.trim();
+        const errEl = document.getElementById("setup-error");
+        errEl.classList.add("hidden");
+        if (!topic) {
+          errEl.textContent = "Please enter a topic or select one of the quick-demo chips.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const customInt = document.getElementById("custom-interest-input").value.trim();
+        const savedNotes = STATE.studyNotes || [];
+        STATE = createSessionState(savedNotes);
+        STATE.topic = topic;
+        STATE.language = document.getElementById("language-select").value;
+        STATE.interest = customInt || STATE.interest || "Cricket";
+        STATE.stage = 1;
+        STATE.maxUnlockedStage = 1;
+
+        document.getElementById("diag-topic-heading").textContent = STATE.topic;
+        document.getElementById("diag-summary-card").classList.add("hidden");
+        document.getElementById("diag-shift-badge").classList.add("hidden");
+
+        UI_RENDERERS.renderWorkspace();
+        UI_RENDERERS.renderDiagTrajectory();
+        await this.fetchNextDiagnosticQuestion();
+      },
+
+      async fetchNextDiagnosticQuestion() {
+        const qNum = STATE.diagIndex + 1;
+        const lvlInfo = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel];
+
+        document.getElementById("diag-error").classList.add("hidden");
+        document.getElementById("diag-question-card").classList.add("hidden");
+        document.getElementById("diag-loading").classList.remove("hidden");
+        document.getElementById("diag-loading-text").textContent =
+          `Adjusting Question ${qNum} of ${APP_CONFIG.DIAG_TOTAL_QUESTIONS} to Level ${STATE.difficultyLevel} (${lvlInfo.label})...`;
+
+        try {
+          const req = PROMPTS.nextDiagnosticQuestion(
+            STATE.topic, STATE.language, STATE.interest, qNum, STATE.difficultyLevel, STATE.diagRecords
+          );
+          const data = await API_CLIENT.generate(req);
+          if (!data?.question || !Array.isArray(data.options)) throw new Error("Invalid diagnostic question.");
+
+          STATE.diagActiveQuestion = data;
+          STATE.diagAnsweredCurrent = false;
+
+          document.getElementById("diag-q-counter").textContent = `Question ${qNum} of ${APP_CONFIG.DIAG_TOTAL_QUESTIONS}`;
+          document.getElementById("diag-hint-box").classList.add("hidden");
+          document.getElementById("diag-hint-text").textContent = data.hint || "Think about the fundamental cause-and-effect here.";
+          document.getElementById("diag-q-text").innerHTML = UI_RENDERERS.renderRichText(data.question);
+          document.getElementById("diag-feedback-box").classList.add("hidden");
+          document.getElementById("diag-next-btn").classList.add("hidden");
+          document.getElementById("diag-notsure-btn").classList.remove("hidden");
+
+          document.getElementById("diag-options-grid").innerHTML = data.options.map((opt, idx) => `
+            <button type="button" onclick="APP_CONTROLLER.submitDiagAnswer(${idx})"
+              class="diag-opt-btn p-4 rounded-2xl text-left text-xs sm:text-sm font-semibold bg-white hover:bg-brand-50 text-indigo-950 border border-indigo-200 hover:border-brand-400 transition-all">
+              <span class="inline-flex w-6 h-6 rounded-lg bg-indigo-50 text-brand-700 font-bold text-xs items-center justify-center mr-2">${String.fromCharCode(65 + idx)}</span>
+              ${UI_RENDERERS.escapeHTML(opt)}
+            </button>
+          `).join("");
+
+          document.getElementById("diag-loading").classList.add("hidden");
+          document.getElementById("diag-question-card").classList.remove("hidden");
+          UI_RENDERERS.renderDiagTrajectory();
+          lucide.createIcons();
+        } catch (err) {
+          document.getElementById("diag-loading").classList.add("hidden");
+          document.getElementById("diag-error-msg").textContent = err.message;
+          document.getElementById("diag-error").classList.remove("hidden");
+        }
+      },
+
+      toggleDiagHint() {
+        document.getElementById("diag-hint-box").classList.toggle("hidden");
+      },
+
+      submitDiagAnswer(choice) {
+        if (STATE.diagAnsweredCurrent) return;
+        STATE.diagAnsweredCurrent = true;
+
+        const q = STATE.diagActiveQuestion;
+        const isCorrect = choice === q.correctIndex;
+        const currentLvl = STATE.difficultyLevel;
+
+        // Record answer & difficulty trajectory
+        STATE.diagRecords.push({
+          question: q.question,
+          level: currentLvl,
+          correct: isCorrect,
+          chosenText: choice === "not_sure" ? "I'm not sure" : q.options[choice],
+          correctText: q.options[q.correctIndex]
+        });
+        STATE.difficultyHistory.push({ stage: 1, qNum: STATE.diagIndex + 1, level: currentLvl, correct: isCorrect });
+
+        // Style option buttons
+        const btns = document.querySelectorAll(".diag-opt-btn");
+        btns.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === q.correctIndex) {
+            b.className = "diag-opt-btn p-4 rounded-2xl text-left text-xs sm:text-sm font-bold bg-emeraldOk-50 text-emeraldOk-800 border-2 border-emeraldOk-500";
+          } else if (idx === choice && !isCorrect) {
+            b.className = "diag-opt-btn p-4 rounded-2xl text-left text-xs sm:text-sm font-semibold bg-roseTrap-50 text-roseTrap-700 border-2 border-roseTrap-400";
+          } else {
+            b.className = "diag-opt-btn p-4 rounded-2xl text-left text-xs sm:text-sm bg-white/50 text-slate-400 border border-slate-200";
+          }
+        });
+
+        // Adaptive Toughness Adjustment (+1 on correct, -1 on wrong/not_sure)
+        const shiftBadge = document.getElementById("diag-shift-badge");
+        shiftBadge.classList.remove("hidden");
+        if (isCorrect) {
+          this.awardXP(20, true);
+          STATE.difficultyLevel = Math.min(4, STATE.difficultyLevel + 1);
+          const nextLbl = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel].label;
+          shiftBadge.textContent = `↑ Level Up → ${nextLbl}`;
+          shiftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emeraldOk-100 text-emeraldOk-700";
+        } else {
+          this.awardXP(5, false);
+          STATE.difficultyLevel = Math.max(1, STATE.difficultyLevel - 1);
+          const nextLbl = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel].label;
+          shiftBadge.textContent = `↓ Stepping Down → ${nextLbl}`;
+          shiftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amberHint-100 text-amberHint-800";
+        }
+
+        // Immediate micro-feedback
+        const fb = document.getElementById("diag-feedback-box");
+        fb.classList.remove("hidden");
+        fb.className = isCorrect
+          ? "p-4 rounded-2xl border bg-emeraldOk-50 border-emeraldOk-200 text-emeraldOk-900 text-xs sm:text-sm"
+          : "p-4 rounded-2xl border bg-roseTrap-50 border-roseTrap-200 text-roseTrap-900 text-xs sm:text-sm";
+        fb.innerHTML = `<strong class="block mb-1">${isCorrect ? "Spot on! (+20 XP)" : "Good signal — now we know what to build!"}</strong>${UI_RENDERERS.escapeHTML(q.brief_feedback || "")}`;
+
+        document.getElementById("diag-notsure-btn").classList.add("hidden");
+        const nextBtn = document.getElementById("diag-next-btn");
+        nextBtn.classList.remove("hidden");
+        document.getElementById("diag-next-label").textContent =
+          STATE.diagIndex + 1 < APP_CONFIG.DIAG_TOTAL_QUESTIONS ? "Next Adaptive Question" : "Finish Diagnosis & See Gaps";
+
+        UI_RENDERERS.renderDiagTrajectory();
+        UI_RENDERERS.renderSidebar();
+        lucide.createIcons();
+      },
+
+      async advanceDiagnostic() {
+        STATE.diagIndex++;
+        if (STATE.diagIndex < APP_CONFIG.DIAG_TOTAL_QUESTIONS) {
+          await this.fetchNextDiagnosticQuestion();
+        } else {
+          await this.finalizeDiagnosis();
+        }
+      },
+
+      async finalizeDiagnosis() {
+        STATE.diagComplete = true;
+        const correctCount = STATE.diagRecords.filter(r => r.correct).length;
+        const beforeScore = Math.round((correctCount / APP_CONFIG.DIAG_TOTAL_QUESTIONS) * 100);
+        const startingLabel = beforeScore <= 25 ? "Beginner" : beforeScore <= 75 ? "Intermediate" : "Good";
+
+        document.getElementById("diag-question-card").classList.add("hidden");
+        document.getElementById("diag-loading").classList.remove("hidden");
+        document.getElementById("diag-loading-text").textContent = "Mapping your knowledge gaps & custom visual path...";
+
+        try {
+          const req = PROMPTS.summarizeDiagnosis(STATE.topic, STATE.language, STATE.diagRecords, beforeScore, startingLabel);
+          const data = await API_CLIENT.generate(req);
+
+          STATE.beforeScore = beforeScore;
+          STATE.currentScore = beforeScore;
+          STATE.startingLabel = startingLabel;
+          STATE.diagnosisSummary = data.diagnosis_summary || "We pinpointed the exact concepts to focus on first.";
+          STATE.gaps = (data.gaps || []).slice(0, 3).map((g, i) => ({
+            id: g.id || `gap_${i + 1}`,
+            title: g.title || `Concept ${i + 1}`,
+            description: g.description || "",
+            status: "pending"
+          }));
+
+          document.getElementById("diag-final-before").textContent = `${beforeScore}%`;
+          document.getElementById("diag-final-fraction").textContent = `(${correctCount} of 4 right)`;
+          document.getElementById("diag-final-level").textContent = `Starting Level: ${startingLabel}`;
+          document.getElementById("diag-final-summary").textContent = STATE.diagnosisSummary;
+          document.getElementById("diag-final-gaps").innerHTML = STATE.gaps.map(g => `
+            <div class="p-3.5 rounded-2xl bg-roseTrap-50/60 border border-roseTrap-200">
+              <div class="text-xs font-bold text-indigo-950">${UI_RENDERERS.escapeHTML(g.title)}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">${UI_RENDERERS.escapeHTML(g.description)}</div>
+            </div>
+          `).join("");
+
+          STATE.maxUnlockedStage = 3;
+          document.getElementById("diag-loading").classList.add("hidden");
+          document.getElementById("diag-summary-card").classList.remove("hidden");
+          UI_RENDERERS.renderWorkspace();
+          UI_RENDERERS.showToast(`Diagnosed as ${startingLabel} (${beforeScore}% Before Score)!`, "success");
+        } catch (err) {
+          document.getElementById("diag-loading").classList.add("hidden");
+          document.getElementById("diag-error-msg").textContent = err.message;
+          document.getElementById("diag-error").classList.remove("hidden");
+        }
+      },
+
+      // ---------- STAGE 2: RICH VISUAL & COLOR-CODED EXPLAINER ----------
+      async enterStage2(gapIdx = 0) {
+        STATE.stage = 2;
+        STATE.activeGapIndex = gapIdx;
+        document.getElementById("lesson-topic-heading").textContent = STATE.topic;
+        document.getElementById("live-language-select").value = STATE.language;
+        UI_RENDERERS.renderWorkspace();
+        this.renderGapTabs();
+        await this.loadVisualLesson();
+      },
+
+      renderGapTabs() {
+        const tabsEl = document.getElementById("lesson-gap-tabs");
+        if (!STATE.gaps.length) { tabsEl.innerHTML = ""; return; }
+        tabsEl.innerHTML = STATE.gaps.map((g, idx) => {
+          const active = idx === STATE.activeGapIndex;
+          return `
+            <button onclick="APP_CONTROLLER.selectGapTab(${idx})"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                active ? "bg-brand-600 text-white border-brand-600 shadow-sm" : "bg-white hover:bg-brand-50 text-indigo-900 border-indigo-200"
+              }">
+              Gap ${idx + 1}: ${UI_RENDERERS.escapeHTML(g.title)}
+            </button>
+          `;
+        }).join("");
+      },
+
+      async selectGapTab(idx) {
+        this.stopReadAloud();
+        STATE.activeGapIndex = idx;
+        this.renderGapTabs();
+        await this.loadVisualLesson();
+      },
+
+      async loadVisualLesson(adaptMode = null, forceRefresh = false) {
+        const cacheKey = `${STATE.activeGapIndex}_${STATE.language}`;
+        if (!adaptMode && !forceRefresh && STATE.lessonCache[cacheKey]) {
+          this.displayLesson(STATE.lessonCache[cacheKey]);
+          return;
+        }
+
+        const focusGap = STATE.gaps[STATE.activeGapIndex] || { title: STATE.topic, description: "Core fundamentals" };
+        document.getElementById("lesson-error").classList.add("hidden");
+        document.getElementById("lesson-content-body").classList.add("hidden");
+        document.getElementById("lesson-loading").classList.remove("hidden");
+        document.getElementById("lesson-loading-text").textContent = adaptMode
+          ? `Adapting explanation (${adaptMode}) & redrawing visual diagram...`
+          : `Drawing visual concept diagram in ${STATE.language} using ${STATE.interest}...`;
+
+        try {
+          const req = PROMPTS.visualConceptLesson(
+            STATE.topic, STATE.language, STATE.interest, STATE.startingLabel || "Core", focusGap, adaptMode
+          );
+          const data = await API_CLIENT.generate(req);
+          STATE.lessonCache[cacheKey] = data;
+          this.displayLesson(data);
+          this.awardXP(15, true);
+        } catch (err) {
+          document.getElementById("lesson-loading").classList.add("hidden");
+          document.getElementById("lesson-error-msg").textContent = err.message;
+          document.getElementById("lesson-error").classList.remove("hidden");
+        }
+      },
+
+      displayLesson(data) {
+        STATE.currentLesson = data;
+        document.getElementById("diagram-caption").textContent = data.diagram_caption || "Visual Concept Flow";
+        document.getElementById("lesson-svg-container").innerHTML = UI_RENDERERS.renderSafeSVG(data.svg_diagram, data.flow_steps);
+        document.getElementById("lesson-core-rule").innerHTML = UI_RENDERERS.renderRichText(data.core_rule, "violet");
+        document.getElementById("lesson-analogy-title").textContent = `${STATE.interest} Analogy`;
+        document.getElementById("lesson-analogy-body").innerHTML = UI_RENDERERS.renderRichText(data.analogy, "sky");
+        document.getElementById("lesson-trap-body").innerHTML = UI_RENDERERS.renderRichText(data.common_trap, "violet");
+        document.getElementById("lesson-takeaway-body").textContent = data.golden_takeaway || "";
+
+        document.getElementById("lesson-loading").classList.add("hidden");
+        document.getElementById("lesson-content-body").classList.remove("hidden");
+        lucide.createIcons();
+      },
+
+      adaptLesson(mode) {
+        this.stopReadAloud();
+        this.loadVisualLesson(mode, true);
+      },
+
+      async switchLanguageMidSession(newLang) {
+        if (STATE.language === newLang) return;
+        this.stopReadAloud();
+        STATE.language = newLang;
+        UI_RENDERERS.renderSidebar();
+        UI_RENDERERS.showToast(`Switched to ${newLang} — regenerating visual lesson...`, "info");
+        await this.loadVisualLesson(null, true);
+      },
+
+      // Web Speech API Read Aloud
+      toggleReadAloud() {
+        if (!("speechSynthesis" in window)) {
+          UI_RENDERERS.showToast("Read Aloud is not supported in this browser.", "warning");
+          return;
+        }
+        if (STATE.isSpeaking) {
+          this.stopReadAloud();
+          return;
+        }
+        if (!STATE.currentLesson) return;
+
+        const rawSpeech = [
+          STATE.currentLesson.core_rule,
+          STATE.currentLesson.analogy,
+          STATE.currentLesson.golden_takeaway
+        ].join(". ").replace(/==/g, "").replace(/[*`]/g, "");
+
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(rawSpeech);
+        utter.rate = 0.98;
+        utter.onend = () => this.stopReadAloud();
+        utter.onerror = () => this.stopReadAloud();
+
+        STATE.isSpeaking = true;
+        document.getElementById("read-aloud-label").textContent = "Stop Audio";
+        window.speechSynthesis.speak(utter);
+      },
+
+      stopReadAloud() {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        STATE.isSpeaking = false;
+        const lbl = document.getElementById("read-aloud-label");
+        if (lbl) lbl.textContent = "Read Aloud";
+      },
+
+      // Save to Study Notes
+      saveCurrentTakeawayToNotes() {
+        if (!STATE.currentLesson?.golden_takeaway) return;
+        const focusGap = STATE.gaps[STATE.activeGapIndex]?.title || STATE.topic;
+        const title = `${STATE.topic} · ${focusGap}`;
+        const exists = STATE.studyNotes.some(n => n.takeaway === STATE.currentLesson.golden_takeaway);
+        if (exists) {
+          UI_RENDERERS.showToast("Already saved in your Study Notes!", "info");
+          return;
+        }
+        STATE.studyNotes.unshift({ title, takeaway: STATE.currentLesson.golden_takeaway });
+        UI_RENDERERS.renderStudyNotesDrawer();
+        UI_RENDERERS.showToast("Saved to My Study Notes! (+5 XP)", "success");
+        this.awardXP(5, true);
+      },
+
+      deleteNote(idx) {
+        STATE.studyNotes.splice(idx, 1);
+        UI_RENDERERS.renderStudyNotesDrawer();
+      },
+
+      clearAllNotes() {
+        STATE.studyNotes = [];
+        UI_RENDERERS.renderStudyNotesDrawer();
+      },
+
+      copyAllNotes() {
+        if (!STATE.studyNotes.length) {
+          UI_RENDERERS.showToast("No notes to copy yet.", "warning");
+          return;
+        }
+        const text = STATE.studyNotes.map((n, i) => `${i + 1}. [${n.title}]\n${n.takeaway}`).join("\n\n");
+        this.copyText(text, "All Study Notes copied!");
+      },
+
+      // Ask a Doubt Mini-Chat
+      async sendDoubt() {
+        if (STATE.isDoubtBusy) return;
+        const input = document.getElementById("doubt-input");
+        const q = input.value.trim();
+        if (!q) return;
+
+        input.value = "";
+        STATE.doubtMessages.push({ role: "user", text: q });
+        this.renderDoubtFeed();
+
+        STATE.isDoubtBusy = true;
+        document.getElementById("doubt-send-btn").disabled = true;
+
+        try {
+          const req = PROMPTS.answerDoubt(STATE.topic, STATE.language, STATE.interest, STATE.startingLabel || "Core", q);
+          const data = await API_CLIENT.generate(req);
+          STATE.doubtMessages.push({
+            role: "tutor",
+            text: data.answer || "Great question!",
+            tip: data.quick_tip || ""
+          });
+        } catch (err) {
+          STATE.doubtMessages.push({ role: "tutor", text: `Connection hiccup (${err.message}). Try asking again!` });
+        } finally {
+          STATE.isDoubtBusy = false;
+          document.getElementById("doubt-send-btn").disabled = false;
+          this.renderDoubtFeed();
+        }
+      },
+
+      renderDoubtFeed() {
+        const feed = document.getElementById("doubt-chat-feed");
+        feed.innerHTML = STATE.doubtMessages.map(m => {
+          if (m.role === "user") {
+            return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-tr-sm bg-brand-600 text-white text-xs sm:text-sm">${UI_RENDERERS.escapeHTML(m.text)}</div></div>`;
+          }
+          return `
+            <div class="p-3.5 rounded-2xl bg-skyAccent-50/70 border border-skyAccent-200 text-xs sm:text-sm text-indigo-950 space-y-1.5">
+              <div class="md-content">${UI_RENDERERS.renderRichText(m.text, "sky")}</div>
+              ${m.tip ? `<div class="text-[11px] font-bold text-emeraldOk-700 bg-emeraldOk-50 border border-emeraldOk-200 px-2.5 py-1 rounded-lg inline-block">Tip: ${UI_RENDERERS.escapeHTML(m.tip)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+        feed.scrollTop = feed.scrollHeight;
+      },
+
+      // ---------- STAGE 3: ADAPTIVE MASTERY CHECK ----------
+      enterStage3() {
+        this.stopReadAloud();
+        STATE.stage = 3;
+        UI_RENDERERS.renderWorkspace();
+        if (!STATE.checkActiveQuestion && !STATE.checkStageComplete) {
+          this.loadCheckQuestion();
+        }
+      },
+
+      async loadCheckQuestion() {
+        const lvlInfo = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel];
+        document.getElementById("check-live-level-pill").textContent = lvlInfo.short;
+        document.getElementById("check-live-level-pill").className = `px-3 py-1.5 rounded-xl border text-xs font-bold ${lvlInfo.color}`;
+
+        document.getElementById("check-error").classList.add("hidden");
+        document.getElementById("check-question-area").classList.add("hidden");
+        document.getElementById("check-feedback-box").classList.add("hidden");
+        document.getElementById("check-passed-banner").classList.add("hidden");
+        document.getElementById("check-loading").classList.remove("hidden");
+        document.getElementById("check-loading-text").textContent = `Adjusting next question to Level ${STATE.difficultyLevel} (${lvlInfo.label})...`;
+
+        try {
+          const req = PROMPTS.adaptiveCheckQuestion(
+            STATE.topic, STATE.language, STATE.interest, STATE.difficultyLevel, STATE.gaps, STATE.checkPreviousQs
+          );
+          const data = await API_CLIENT.generate(req);
+          if (!data?.question || !Array.isArray(data.options)) throw new Error("Invalid check question.");
+
+          STATE.checkActiveQuestion = data;
+          STATE.checkPreviousQs.push(data.question);
+          STATE.checkSelectedOption = null;
+          STATE.checkResolved = false;
+
+          document.getElementById("check-hint-box").classList.add("hidden");
+          document.getElementById("check-hint-box").textContent = data.hint || "Focus on the core rule you just saw!";
+          document.getElementById("check-q-text").innerHTML = UI_RENDERERS.renderRichText(data.question);
+          document.getElementById("check-submit-btn").classList.remove("hidden");
+          document.getElementById("check-next-btn").classList.add("hidden");
+
+          this.renderCheckOptions();
+          document.getElementById("check-loading").classList.add("hidden");
+          document.getElementById("check-question-area").classList.remove("hidden");
+          lucide.createIcons();
+        } catch (err) {
+          document.getElementById("check-loading").classList.add("hidden");
+          document.getElementById("check-error-msg").textContent = err.message;
+          document.getElementById("check-error").classList.remove("hidden");
+        }
+      },
+
+      toggleCheckHint() {
+        document.getElementById("check-hint-box").classList.toggle("hidden");
+      },
+
+      selectCheckOption(idx) {
+        if (STATE.checkResolved) return;
+        STATE.checkSelectedOption = idx;
+        this.renderCheckOptions();
+      },
+
+      renderCheckOptions() {
+        const q = STATE.checkActiveQuestion;
+        if (!q) return;
+        document.getElementById("check-options-list").innerHTML = q.options.map((opt, idx) => {
+          const sel = STATE.checkSelectedOption === idx;
+          let cls = "bg-white hover:bg-brand-50 text-indigo-950 border-indigo-200";
+          if (STATE.checkResolved) {
+            if (idx === q.correctIndex) cls = "bg-emeraldOk-50 text-emeraldOk-800 border-2 border-emeraldOk-500 font-bold";
+            else if (sel) cls = "bg-roseTrap-50 text-roseTrap-700 border-2 border-roseTrap-400";
+            else cls = "bg-white/60 text-slate-400 border-slate-200";
+          } else if (sel) {
+            cls = "bg-brand-600 text-white border-brand-600 shadow-sm";
+          }
+          return `
+            <button type="button" ${STATE.checkResolved ? "disabled" : ""} onclick="APP_CONTROLLER.selectCheckOption(${idx})"
+              class="w-full p-3.5 rounded-2xl text-left text-xs sm:text-sm font-semibold border transition-all ${cls}">
+              <span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span>${UI_RENDERERS.escapeHTML(opt)}
+            </button>
+          `;
+        }).join("");
+      },
+
+      submitCheckAnswer() {
+        if (STATE.checkSelectedOption === null) {
+          UI_RENDERERS.showToast("Please pick an answer option first.", "warning");
+          return;
+        }
+
+        const q = STATE.checkActiveQuestion;
+        const isCorrect = STATE.checkSelectedOption === q.correctIndex;
+        STATE.checkResolved = true;
+        this.renderCheckOptions();
+
+        STATE.difficultyHistory.push({ stage: 3, qNum: STATE.checkPreviousQs.length, level: STATE.difficultyLevel, correct: isCorrect });
+        document.getElementById("check-submit-btn").classList.add("hidden");
+
+        const fb = document.getElementById("check-feedback-box");
+        const shiftBadge = document.getElementById("check-shift-badge");
+        const stepBanner = document.getElementById("check-stepdown-banner");
+        fb.classList.remove("hidden");
+        shiftBadge.classList.remove("hidden");
+
+        if (isCorrect) {
+          this.awardXP(30, true);
+          STATE.checkPassedCount++;
+          STATE.difficultyLevel = Math.min(4, STATE.difficultyLevel + 1);
+          stepBanner.classList.add("hidden");
+
+          // Mark next gap mastered
+          const nextGap = STATE.gaps.find(g => g.status !== "mastered");
+          if (nextGap) nextGap.status = "mastered";
+
+          STATE.currentScore = Math.max(STATE.currentScore || 0, Math.min(85, (STATE.beforeScore || 0) + STATE.checkPassedCount * 20));
+
+          const nextLbl = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel].label;
+          shiftBadge.textContent = `↑ Toughness Up → ${nextLbl}`;
+          shiftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emeraldOk-100 text-emeraldOk-700";
+
+          fb.className = "p-4 rounded-2xl border bg-emeraldOk-50 border-emeraldOk-200 text-emeraldOk-900 text-xs sm:text-sm";
+          fb.innerHTML = `<strong class="block text-emeraldOk-700 mb-1">Nailed it! (+30 XP)</strong><div class="md-content">${UI_RENDERERS.renderRichText(q.correct_explanation, "emerald")}</div>`;
+
+          if (STATE.checkPassedCount >= APP_CONFIG.CHECK_REQUIRED_PASSES) {
+            STATE.checkStageComplete = true;
+            STATE.maxUnlockedStage = 4;
+            STATE.gaps.forEach(g => g.status = "mastered");
+            document.getElementById("check-passed-banner").classList.remove("hidden");
+            UI_RENDERERS.showToast("Adaptive Mastery Gate Cleared! Stage 4 Unlocked!", "success");
+          } else {
+            document.getElementById("check-next-btn").textContent = `Next Question (${nextLbl}) →`;
+            document.getElementById("check-next-btn").classList.remove("hidden");
+          }
+        } else {
+          this.awardXP(5, false);
+          const prevLbl = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel].label;
+          STATE.difficultyLevel = Math.max(1, STATE.difficultyLevel - 1);
+          const newLbl = APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel].label;
+
+          shiftBadge.textContent = `↓ Base-Building → ${newLbl}`;
+          shiftBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amberHint-100 text-amberHint-800";
+
+          stepBanner.classList.remove("hidden");
+          document.getElementById("check-stepdown-title").textContent = `Stepping down (${prevLbl} → ${newLbl}) to lock in your base!`;
+          document.getElementById("check-stepdown-desc").textContent = "Read this quick visual fix, then solve an easier foundational question before climbing back up.";
+
+          fb.className = "p-4 rounded-2xl border bg-roseTrap-50 border-roseTrap-200 text-roseTrap-900 text-xs sm:text-sm";
+          fb.innerHTML = `<strong class="block text-roseTrap-700 mb-1">Why that was a trap:</strong><div class="md-content">${UI_RENDERERS.renderRichText(q.wrong_remediation || q.correct_explanation, "sky")}</div>`;
+
+          document.getElementById("check-next-btn").textContent = `Build Base (${newLbl} Question) →`;
+          document.getElementById("check-next-btn").classList.remove("hidden");
+        }
+
+        const pct = Math.min(100, Math.round((STATE.checkPassedCount / APP_CONFIG.CHECK_REQUIRED_PASSES) * 100));
+        document.getElementById("check-progress-text").textContent = `Mastery Gate: ${STATE.checkPassedCount} of ${APP_CONFIG.CHECK_REQUIRED_PASSES} passed`;
+        document.getElementById("check-progress-bar").style.width = `${pct}%`;
+
+        UI_RENDERERS.renderWorkspace();
+      },
+
+      // ---------- STAGE 4: TEACH-BACK & VERIFIED PROOF ----------
+      enterStage4() {
+        STATE.stage = 4;
+        STATE.maxUnlockedStage = 4;
+        document.getElementById("feynman-topic-label").textContent = STATE.topic;
+        UI_RENDERERS.renderWorkspace();
+      },
+
+      async submitFeynman() {
+        const text = document.getElementById("feynman-input").value.trim();
+        if (text.length < 15) {
+          UI_RENDERERS.showToast("Write at least a couple of sentences in your own words.", "warning");
+          return;
+        }
+
+        const btn = document.getElementById("feynman-submit-btn");
+        btn.disabled = true;
+        btn.textContent = "Verifying Your Explanation...";
+
+        try {
+          const req = PROMPTS.evaluateTeachBack(STATE.topic, STATE.language, STATE.interest, STATE.gaps, text);
+          const data = await API_CLIENT.generate(req);
+
+          STATE.feynman = {
+            submitted: true,
+            passed: Boolean(data.passed),
+            score: Math.max(0, Math.min(100, Math.round(data.score || 0))),
+            verdict: data.verdict || (data.passed ? "Mastery Verified!" : "Almost There!"),
+            nailed: Array.isArray(data.nailed) ? data.nailed : [],
+            mistakes: Array.isArray(data.mistakes) ? data.mistakes : [],
+            correction: data.correction || "",
+            studentText: text
+          };
+
+          const badge = document.getElementById("feynman-status-badge");
+          const box = document.getElementById("feynman-result-box");
+          box.classList.remove("hidden");
+
+          if (STATE.feynman.passed) {
+            this.awardXP(100, true);
+            STATE.currentScore = Math.max(STATE.currentScore || 0, STATE.feynman.score, 90);
+            badge.textContent = `${STATE.feynman.verdict} (${STATE.feynman.score}%)`;
+            badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-emeraldOk-50 text-emeraldOk-700 border border-emeraldOk-200";
+
+            box.innerHTML = `
+              <div class="p-5 rounded-2xl bg-emeraldOk-50 border border-emeraldOk-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display font-bold text-lg text-emeraldOk-800">${UI_RENDERERS.escapeHTML(STATE.feynman.verdict)} (+100 XP)</h3>
+                  <span class="px-3 py-1 rounded-full bg-emeraldOk-600 text-white text-xs font-extrabold">After Score: ${STATE.currentScore}%</span>
+                </div>
+                ${STATE.feynman.nailed.length ? `
+                  <div class="flex flex-wrap gap-2">
+                    ${STATE.feynman.nailed.map(p => `<span class="px-3 py-1 rounded-xl bg-white border border-emeraldOk-200 text-xs font-bold text-emeraldOk-700">✓ ${UI_RENDERERS.escapeHTML(p)}</span>`).join("")}
+                  </div>
+                ` : ""}
+                <p class="text-xs sm:text-sm text-emeraldOk-900">${UI_RENDERERS.escapeHTML(STATE.feynman.correction)}</p>
+                <button onclick="APP_CONTROLLER.openProofModal()" class="px-5 py-3 rounded-2xl bg-emeraldOk-600 hover:bg-emeraldOk-700 text-white font-display font-bold text-sm shadow-sm transition-all">
+                  Open Verified Proof of Learning Card →
+                </button>
+              </div>
+            `;
+            this.launchConfetti();
+          } else {
+            badge.textContent = `Revise (${STATE.feynman.score}%)`;
+            badge.className = "text-xs font-extrabold px-3 py-1 rounded-full bg-roseTrap-50 text-roseTrap-700 border border-roseTrap-200";
+
+            box.innerHTML = `
+              <div class="p-5 rounded-2xl bg-roseTrap-50/80 border border-roseTrap-200 space-y-3">
+                <h3 class="font-display font-bold text-base text-roseTrap-800">Where You Mistook the Concept (${STATE.feynman.score}%)</h3>
+                ${STATE.feynman.nailed.length ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${STATE.feynman.nailed.map(p => `<span class="px-2.5 py-1 rounded-lg bg-emeraldOk-50 border border-emeraldOk-200 text-[11px] font-bold text-emeraldOk-700">✓ ${UI_RENDERERS.escapeHTML(p)}</span>`).join("")}
+                  </div>
+                ` : ""}
+                ${STATE.feynman.mistakes.length ? `
+                  <ul class="space-y-1.5 text-xs sm:text-sm text-roseTrap-900">
+                    ${STATE.feynman.mistakes.map(m => `<li class="p-2.5 rounded-xl bg-white border border-roseTrap-200"><strong>Misconception:</strong> ${UI_RENDERERS.escapeHTML(m)}</li>`).join("")}
+                  </ul>
+                ` : ""}
+                <div class="p-3.5 rounded-xl bg-amberHint-50 border border-amberHint-200 text-xs sm:text-sm text-indigo-950">
+                  <strong class="text-amberHint-800 block mb-0.5">Quick Fix:</strong>
+                  ${UI_RENDERERS.escapeHTML(STATE.feynman.correction)}
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="APP_CONTROLLER.enterStage2(0)" class="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-brand-700 text-xs font-bold hover:bg-brand-50">
+                    Revise This Gap Visually
+                  </button>
+                  <button onclick="document.getElementById('feynman-input').focus()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">
+                    Try Explaining Again ↑
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+          UI_RENDERERS.renderWorkspace();
+        } catch (err) {
+          UI_RENDERERS.showToast(err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = STATE.feynman.passed ? "Re-verify Explanation" : "Try Explaining Again";
+        }
+      },
+
+      // Lightweight Canvas Confetti Celebration
+      launchConfetti() {
+        const canvas = document.getElementById("confetti-canvas");
+        canvas.classList.remove("hidden");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const ctx = canvas.getContext("2d");
+        const colors = ["#4F46E5", "#38BDF8", "#10B981", "#F59E0B", "#F43F5E"];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 140,
+          w: 7 + Math.random() * 6,
+          h: 4 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2.5 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.15
+        }));
+
+        const start = performance.now();
+        function frame(now) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (now - start < 3200) requestAnimationFrame(frame);
+          else canvas.classList.add("hidden");
+        }
+        requestAnimationFrame(frame);
+      },
+
+      // ---------- MODALS & UTILS ----------
+      openProofModal() {
+        const before = STATE.beforeScore ?? 0;
+        const after = STATE.currentScore ?? 0;
+        const growth = Math.max(0, after - before);
+
+        document.getElementById("cert-topic").textContent = STATE.topic || "--";
+        document.getElementById("cert-meta").textContent = `${STATE.language} · ${STATE.interest}`;
+        document.getElementById("cert-level-journey").textContent = `${STATE.startingLabel || "--"} → ${STATE.feynman.passed ? "Verified Mastery ✓" : APP_CONFIG.DIFFICULTY_LEVELS[STATE.difficultyLevel].label}`;
+        document.getElementById("cert-before").textContent = `${before}%`;
+        document.getElementById("cert-after").textContent = `${after}%`;
+        document.getElementById("cert-growth").textContent = `+${growth}%`;
+        document.getElementById("cert-before-bar").style.width = `${before}%`;
+        document.getElementById("cert-after-bar").style.width = `${after}%`;
+        document.getElementById("cert-curve-svg").innerHTML = UI_RENDERERS.renderDifficultyCurveSVG();
+
+        const verdict = document.getElementById("cert-verdict-pill");
+        verdict.textContent = STATE.feynman.passed ? "Verified Mastery ✓" : "In Progress";
+        verdict.className = STATE.feynman.passed
+          ? "px-3 py-1.5 rounded-xl bg-emeraldOk-50 border border-emeraldOk-200 text-emeraldOk-700 text-xs font-extrabold shrink-0"
+          : "px-3 py-1.5 rounded-xl bg-amberHint-50 border border-amberHint-200 text-amberHint-700 text-xs font-extrabold shrink-0";
+
+        document.getElementById("cert-quote").textContent = STATE.feynman.studentText
+          ? `"${STATE.feynman.studentText}"`
+          : "Complete Stage 4 (Teach Back) to record your verified explanation here.";
+
+        document.getElementById("proof-modal").classList.remove("hidden");
+        lucide.createIcons();
+      },
+
+      closeProofModal() {
+        document.getElementById("proof-modal").classList.add("hidden");
+      },
+
+      openVercelModal() {
+        document.getElementById("vercel-modal").classList.remove("hidden");
+        lucide.createIcons();
+      },
+
+      copyText(text, msg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          UI_RENDERERS.showToast(msg, "success");
+        } catch (_) {
+          UI_RENDERERS.showToast("Could not copy automatically.", "warning");
+        }
+        document.body.removeChild(ta);
+      },
+
+      copyVercelCode() {
+        this.copyText(document.getElementById("vercel-api-code").textContent, "Copied api/gemini.js code!");
+      },
+
+      confirmReset() {
+        if (STATE.stage === 0) return;
+        document.getElementById("reset-modal").classList.remove("hidden");
+      },
+
+      resetApp() {
+        this.stopReadAloud();
+        document.getElementById("reset-modal").classList.add("hidden");
+        document.getElementById("proof-modal").classList.add("hidden");
+        document.getElementById("feynman-input").value = "";
+        document.getElementById("feynman-result-box").classList.add("hidden");
+        document.getElementById("check-stepdown-banner").classList.add("hidden");
+        document.getElementById("doubt-chat-feed").innerHTML = "";
+        STATE = createSessionState(STATE.studyNotes);
+        UI_RENDERERS.renderInterestChips();
+        UI_RENDERERS.renderWorkspace();
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      UI_RENDERERS.initSetupControls();
+      UI_RENDERERS.renderWorkspace();
+    });
+  </script>
+</body>
+</html>
