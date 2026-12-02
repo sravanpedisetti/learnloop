@@ -5,7 +5,7 @@
 > *"The best way to learn has always been a great personal tutor, and almost nobody has one."*
 
 **Live Demo:** [https://learnloop-azure.vercel.app](https://learnloop-azure.vercel.app)  
-**Demo Video:** [Add your YouTube / Loom / Drive video link here]
+**Demo Video:** [https://youtu.be/7U7m55G0_48?si=_EEAxNQceECv0YjS](https://youtu.be/7U7m55G0_48?si=_EEAxNQceECv0YjS)
 
 ---
 
